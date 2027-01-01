@@ -15,7 +15,7 @@ h1{font-size:30px;line-height:1.1;margin:0}h2{font-size:19px;margin:0 0 6px}p{ma
 .soft{color:var(--soft);font-size:14px;line-height:1.35}
 .card{background:var(--panel);border-radius:14px;padding:14px}
 button{font:inherit;font-weight:600;min-height:50px;border:0;border-radius:12px;padding:8px 14px;background:var(--btn);color:var(--ink);touch-action:manipulation}
-button:disabled{opacity:.45}button.main{background:var(--sun);color:#231700}
+button:disabled{opacity:.45}#picks{display:grid;gap:8px}#picks button{text-align:left;border:2px solid transparent}#picks button[aria-pressed=true]{border-color:var(--sun);background:var(--bg)}#picks button[aria-pressed=true]::before{content:"✓ ";color:var(--sun)}button.main{background:var(--sun);color:#231700}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>button{flex:1 1 130px}
 input[type=number]{font:inherit;width:96px;min-height:48px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:6px 10px}
@@ -44,13 +44,14 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <body>
 <main>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 11</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p></header>
- <div class="card"><label for="route">Cambiar de ruta</label><div class="row" style="margin-top:6px"><select id="route"></select><button id="tosaved">Sesiones y Garmin</button></div></div>
+ <header><p class="soft">Rodillo Mallorca · versión 12</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p></header>
+ <div class="card" id="choice" hidden><h2>¿Seguir o empezar?</h2><div id="picks" role="group" aria-label="Seguir o empezar"></div></div>
+ <div class="card row"><div id="newroute" style="flex:1 1 260px"><label for="route">Elige la ruta</label><select id="route" style="width:100%;margin-top:6px"></select></div><button id="tosaved" style="align-self:end">Sesiones y Garmin</button></div>
  <div class="map"><svg id="map0" role="img" aria-label="Mapa de la ruta"></svg><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
  <div class="card"><div class="prof"><svg id="prof0" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Perfil de la ruta"></svg><i id="mark0" style="left:0"></i></div>
   <div class="ends soft"><span id="from"></span><span id="to"></span></div>
   <div class="key soft"><span style="--c:var(--g1)">menos de 3 %</span><span style="--c:var(--g2)">3 a 6 %</span><span style="--c:var(--g3)">6 a 9 %</span><span style="--c:var(--g4)">más de 9 %</span></div>
-  <label>Empezar en el km <b id="kmv">0</b><input type="range" id="km" min="0" max="9" step="0.5" value="0"></label>
+  <label id="kmrow">Empezar en el km <b id="kmv">0</b><input type="range" id="km" min="0" max="9" step="0.5" value="0"></label>
  </div>
  <div class="card row"><label for="kg" style="flex:1">Tu peso en kilos<br><span class="soft">Se guarda solo en este aparato.</span></label><input id="kg" type="number" inputmode="decimal" min="30" max="200" step="1" value="75"></div>
  <div class="card"><h2>Rodillo</h2><p id="tmsg" role="status">Enchúfalo y conéctalo.</p>
@@ -58,9 +59,9 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <div class="card"><h2>Reloj</h2><p id="hmsg" role="status" class="soft">Opcional.</p>
   <p class="soft">Si es un Garmin: apaga el Bluetooth del teléfono que tiene emparejado, abre en el reloj la actividad «Carrera virtual» y conéctalo aquí desde otro aparato, como el iPad. El reloj solo envía el pulso; las calorías las calcula la app con la potencia del rodillo.</p>
   <div class="row" style="margin-top:8px"><button id="hconn">Conectar reloj</button><button id="hall">Buscar todos</button></div></div>
+ <p class="soft" id="need">Conecta el rodillo para poder empezar.</p>
  <button class="main" id="go" disabled>Empezar</button>
- <button id="resume" hidden></button>
- <div class="card" id="saved"><h2>Sesiones y Garmin</h2><p class="soft" id="none">Aún no hay ninguna sesión guardada en este aparato. Aparecerá aquí cuando pulses «Terminar» al acabar una salida con el rodillo, con el botón «Guardar para Garmin».</p><div id="list"></div><p class="soft" id="smsg" role="status"></p>
+ <div class="card" id="saved"><h2>Sesiones y Garmin</h2><p class="soft" id="none">Aún no hay ninguna sesión guardada en este aparato. Aparecerá aquí cuando termines una salida con el rodillo, aunque no acabes la ruta, con el botón «Guardar para Garmin».</p><div id="list"></div><p class="soft" id="smsg" role="status"></p>
   <p class="soft">Las sesiones están solo en este aparato. Para pasarlas a Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari.</p></div>
  <p class="soft" id="bt" hidden>Este navegador no puede usar el Bluetooth. En iPhone o iPad, abre esta página con <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>; en ordenador o Android, con Chrome.</p>
 </div>
@@ -83,12 +84,12 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <div id="done" hidden class="card">
  <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0"></div>
  <p class="soft">Calorías estimadas con tu potencia. No coincidirán exactamente con las del reloj.</p>
- <h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
+ <p id="later" style="margin-top:10px"></p><h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
  <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar para Garmin</button><button id="down">Descargar</button></div>
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari. Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 11. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 12. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=10"></script>
 <script src="fit.js?v=9"></script>
@@ -107,9 +108,9 @@ let live={power:0,cadence:0,at:0},pulse={bpm:0,at:0},lastSave=0,lock=null,demo=f
 // ---- Ruta ----
 function locate(d,P){let a=0,b=P.length-1;while(b-a>1){const m=(a+b)>>1;P[m][0]<=d?a=m:b=m}
  const f=Math.max(0,Math.min(1,(d-P[a][0])/(P[b][0]-P[a][0])));return [1,2,3,4,5].map(i=>P[a][i]+(P[b][i]-P[a][i])*f)}
-const height=d=>locate(Math.max(0,Math.min(total,d)),P)[2];
+const height=(d,Q=P)=>locate(Math.max(0,Math.min(Q.at(-1)[0],d)),Q)[2];
 // Metros de subida acumulada entre dos puntos de la ruta
-function climb(a,b){let s=0,h=height(a);for(const p of P)if(p[0]>a&&p[0]<b){s+=Math.max(0,p[3]-h);h=p[3]}return s+Math.max(0,height(b)-h)}
+function climb(a,b,Q=P){let s=0,h=height(a,Q);for(const p of Q)if(p[0]>a&&p[0]<b){s+=Math.max(0,p[3]-h);h=p[3]}return s+Math.max(0,height(b,Q)-h)}
 function gradeAt(d){const a=Math.max(0,d-10),b=Math.min(total,d+30);return (height(b)-height(a))/(b-a)*100}
 function drawProfile(svg){
  const hs=P.map(p=>p[3]),lo=Math.min(...hs),hi=Math.max(lo+60,...hs),X=d=>d/total*1000,Y=h=>94-(h-lo)/(hi-lo)*86,step=total/40;let s='';
@@ -132,8 +133,7 @@ function view(svg,d,close){
  const me=svg.querySelector('.me'),u=W/w;me.setAttribute('cx',x);me.setAttribute('cy',y);me.setAttribute('r',9*u);me.setAttribute('stroke-width',3*u);
  svg.querySelector('.past').setAttribute('points',P.filter(p=>p[0]<=d).map(p=>p[1]+','+p[2]).join(' ')+` ${x},${y}`);
 }
-function start0(){return +$('km').value*1000}
-function preview(){$('kmv').textContent=nf(start0()/1000,1);$('mark0').style.left=start0()/total*100+'%';view($('map0'),start0(),false)}
+function preview(){$('kmv').textContent=nf(startAt()/1000,1);$('mark0').style.left=startAt()/total*100+'%';view($('map0'),startAt(),false)}
 
 // ---- Aparatos ----
 const trainer=Ble.trainer({
@@ -148,7 +148,7 @@ const watch=Ble.watch({pulse(b){pulse={bpm:b,at:Date.now()};if(screen==='setup')
 let watchOn=false;
 const tmsg=(t,bad)=>{$('tmsg').textContent=t;$('tmsg').className=bad?'bad':''};
 function note(t,bad){$('note').hidden=!t;$('note').textContent=t||'';$('note').className='wide card'+(bad?' bad':'')}
-function buttons(){const on=trainer.connected;$('go').disabled=!on||!P;$('resume').disabled=!on;$('tconn').textContent=on&&!demo?'Rodillo conectado':'Conectar rodillo';
+function buttons(){const on=trainer.connected;$('go').disabled=!on||!P;$('need').hidden=on;$('tconn').textContent=on&&!demo?'Rodillo conectado':'Conectar rodillo';
  $('again').hidden=on;$('pause').hidden=!on;$('tconn').disabled=$('tall').disabled=!navigator.bluetooth||(on&&!demo)}
 async function connect(all){
  const say=screen==='ride'?note:tmsg;say('Abriendo la lista de aparatos…');
@@ -162,7 +162,7 @@ async function awake(){
  try{lock=await navigator.wakeLock.request('screen')}catch(e){Ble.log('Pantalla: no se puede mantener encendida');return false}
  return true;
 }
-function setRunning(on){running=on;$('pause').textContent=on?'Pausa':'Seguir';if(!on){ride&&(ride.v=0);trainer.setGrade(0,false);save()}else awake()}
+function setRunning(on){running=on;$('pause').textContent=on?'Pausa':'Seguir';$('end').textContent=on?'Terminar':'Guardar sesión y salir';if(!on){ride&&(ride.v=0);trainer.setGrade(0,false);save()}else awake()}
 function save(){if(ride&&!ride.demo&&!store.set('salida',ride))note('Este aparato no deja guardar más. No cierres la página hasta terminar y guardar el archivo.',true);lastSave=Date.now()}
 async function open(r){
  const kg=parseFloat($('kg').value.replace(',','.'));rider=kg>=30&&kg<=200?kg:75;$('kg').value=rider;store.set('peso',rider);
@@ -191,7 +191,7 @@ function step(){
  }
  paint(fresh,beat);
 }
-const kcal=()=>ride.work/4184/.24; // 24 % de rendimiento
+const kcal=(r=ride)=>r.work/4184/.24; // 24 % de rendimiento
 function paint(fresh=false,beat=0){
  const g=gradeAt(ride.d),b=Math.min(total,ride.d+500);
  $('grade').textContent=nf(g,1)+' %';$('grade').style.color=color(g);
@@ -229,25 +229,67 @@ function showSaved(){
    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar para siempre?';return}
    store.del('sesion-'+m.at);store.set('sesiones',sessions().filter(x=>x.at!==m.at));showSaved()}));return r}));
 }
+const routeOf=r=>ROUTES.find(x=>x.id===(r.ruta||'sa-calobra'))||ROUTES[0];
+// Datos de una sesión a partir de la salida en curso
+function pack(r){const Q=routeOf(r);return{ruta:Q.id,nombre:Q.nombre,s:r.s||[],from:r.from,km:(r.d-r.from)/1000,t:r.t,kcal:Math.round(kcal(r)),up:Math.round(climb(r.from,r.d,Q.puntos)),demo:r.demo}}
+function put(o){const at=o.s[0][0];return store.set('sesion-'+at,o)&&store.set('sesiones',[{at,nombre:o.nombre,km:o.km,t:o.t},...sessions().filter(x=>x.at!==at)])}
+// La sesión es lo de un día; el avance es hasta dónde se ha llegado en la ruta. Se guardan por separado.
+function progress(r){const Q=routeOf(r);r.d<Q.puntos.at(-1)[0]?store.set('avance-'+Q.id,r.d):store.del('avance-'+Q.id);store.set('ruta',Q.id)}
+// Guarda como sesión una salida que quedó a medias al cerrarse la página. Devuelve false si no cabe.
+function settle(){
+ const r=store.get('salida',null);if(!r)return true;
+ const o=pack(r),some=o.s.length>=10;
+ if(some&&!put(o))return false;
+ if(some||!r.s)progress(r);
+ store.del('salida');return true;
+}
 function archive(){
- out={ruta:R.id,s:ride.s,from:ride.from,t:ride.t,kcal:Math.round(kcal()),up:Math.round(climb(ride.from,ride.d)),demo:ride.demo};
- const some=out.s.length>=10,say=t=>$('dmsg').textContent=t;$('share').disabled=$('down').disabled=!some;
+ out=pack(ride);
+ const some=out.s.length>=10,say=t=>$('dmsg').textContent=t;$('share').disabled=$('down').disabled=!some;$('later').textContent='';
  if(!some){say('La sesión es demasiado corta para guardarla.');return true}
  if(ride.demo){say('Sesión simulada: no se archiva, pero puedes probar a guardar el archivo.');return true}
- const at=out.s[0][0],ok=store.set('sesion-'+at,out)&&store.set('sesiones',[{at,nombre:R.nombre,km:(ride.d-ride.from)/1000,t:ride.t},...sessions().filter(x=>x.at!==at)]);
- say(ok?'Guardada en este aparato. Guarda también el archivo, por seguridad.':'No cabe en este aparato. Guarda el archivo ahora, antes de salir de esta pantalla.');
+ progress(ride);
+ if(ride.d<total)$('later').textContent='La ruta queda en el km '+nf(ride.d/1000,1)+'. Otro día puedes seguir desde ahí, con una sesión nueva.';
+ const ok=put(out);
+ say(ok?'Sesión guardada en este aparato. Guarda también el archivo, por seguridad.':'No cabe en este aparato. Guarda el archivo ahora, antes de salir de esta pantalla.');
  return ok;
 }
 function finish(top){
- running=false;trainer.setGrade(0,false);screen='done';if(archive())store.del('salida');
- $('ride').hidden=true;$('done').hidden=false;$('dt').textContent=top?R.final:'Salida terminada';
+ running=false;trainer.setGrade(0,false);screen='done';if(archive()&&!ride.demo)store.del('salida'); // la prueba sin rodillo no toca la sesión en pausa
+
+ $('ride').hidden=true;$('done').hidden=false;$('dt').textContent=top?R.final:'Sesión terminada';
  const km=(ride.d-ride.from)/1000,cells=[['Distancia, km',nf(km,2)],['Tiempo',clock(ride.t)],['Subida, m',Math.round(climb(ride.from,ride.d))],
   ['Potencia media, W',ride.t?Math.round(ride.work/ride.t):0],['Pulso medio',ride.bt?Math.round(ride.beats/ride.bt):'—'],['Kcal',Math.round(kcal())]];
  $('sum').innerHTML=cells.map(([a,b])=>`<div><span class="soft">${a}</span><b>${b}</b></div>`).join('');
  try{lock?.release()}catch(e){}ride=null;
 }
-function home(){screen='setup';$('done').hidden=true;$('setup').style.display='contents';const s=store.get('salida',null),r=s&&ROUTES.find(r=>r.id===(s.ruta||'sa-calobra'));
- showSaved();$('resume').hidden=!r||!(s.d<r.puntos.at(-1)[0]);if(r)$('resume').textContent='Seguir donde lo dejé ('+r.nombre+', km '+nf(s.d/1000,1)+')';preview();buttons()}
+// Al abrir se elige entre seguir algo que quedó a medias o empezar. 'pausa', 'nueva' o el id de una ruta con avance.
+let pick='nueva';
+const reached=id=>{const r=ROUTES.find(x=>x.id===id),a=store.get('avance-'+id,0);return a>0&&a<r.puntos.at(-1)[0]?a:0};
+function options(){
+ const s=store.get('salida',null),km=(r,d)=>`${r.nombre}, km ${nf(d/1000,1)} de ${nf(r.puntos.at(-1)[0]/1000,1)}`;
+ return [...(s?[['pausa','Seguir la sesión en pausa: '+km(routeOf(s),s.d)]]:[]),
+  ...ROUTES.filter(r=>reached(r.id)&&!(s&&routeOf(s)===r)).map(r=>[r.id,'Seguir '+km(r,reached(r.id))]),['nueva','Empezar una ruta']];
+}
+function startAt(){return pick==='nueva'?+$('km').value*1000:pick==='pausa'?store.get('salida',null).d:reached(pick)}
+function take(k){
+ pick=k;const fresh=k==='nueva',id=k==='pausa'?routeOf(store.get('salida',null)).id:k;
+ if(!fresh)choose(id);
+ const l=options();$('choice').hidden=l.length<2;
+ $('picks').replaceChildren(...l.map(([key,text])=>{const b=document.createElement('button');b.textContent=text;b.dataset.k=key;b.setAttribute('aria-pressed',key===k);b.onclick=()=>take(key);return b}));
+ $('newroute').hidden=$('kmrow').hidden=!fresh;
+ $('go').textContent=fresh?'Empezar':'Seguir desde el km '+nf(startAt()/1000,1);preview();
+}
+function home(){
+ screen='setup';$('done').hidden=true;$('setup').style.display='contents';
+ const s=store.get('salida',null);if(s&&Date.now()-(s.s?.at(-1)?.[0]||0)*1000>3*3600e3)settle();
+ const l=options().map(x=>x[0]),last=store.get('ruta',null);
+ showSaved();take(l.includes('pausa')?'pausa':l.includes(last)?last:'nueva');buttons();
+}
+function begin(d){
+ if(!demo&&!settle()){tmsg('No cabe otra sesión en este aparato. Guarda el archivo de alguna sesión y bórrala.',true);return}
+ open({ruta:R.id,d,from:d,v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
+}
 
 $('tconn').onclick=()=>connect(false);$('tall').onclick=()=>connect(true);$('again').onclick=()=>connect(false);
 $('tdemo').onclick=async()=>{demo=true;await trainer.demo();tmsg('Rodillo simulado: pedalea solo. No es tu Drivo.');buttons()};
@@ -257,20 +299,19 @@ const watchConnect=async all=>{
  try{const n=await watch.connect(all);if(n){watchOn=true;$('hmsg').textContent='Reloj conectado: '+n;$('hconn').textContent='Desconectar reloj'}}catch(e){$('hmsg').textContent=e.message}
  $('hall').hidden=watchOn};
 $('hconn').onclick=()=>watchConnect(false);$('hall').onclick=()=>watchConnect(true);
-$('go').onclick=()=>open({ruta:R.id,d:start0(),from:start0(),v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
-$('resume').onclick=()=>{const s=store.get('salida',null);choose(s.ruta||'sa-calobra');open({...s,v:0,demo})};
+$('go').onclick=()=>{if(pick==='pausa')open({...store.get('salida',null),v:0,demo});else begin(startAt())};
 $('tosaved').onclick=()=>$('saved').scrollIntoView({behavior:'smooth'});
 $('route').onchange=()=>{choose($('route').value);store.set('ruta',R.id);preview()};
-$('pause').onclick=()=>{setRunning(!running);note(running?'':'En pausa. El rodillo se ha aflojado.')};
-$('end').onclick=()=>{if(running){setRunning(false);note('En pausa. Pulsa Terminar otra vez para acabar, o Seguir.')}else finish(false)};
-$('back').onclick=home;$('share').onclick=()=>keep(out,x=>$('dmsg').textContent=x);$('down').onclick=()=>keep(out,x=>$('dmsg').textContent=x,true);$('less').onclick=()=>setHard(hard-10);$('more').onclick=()=>setHard(hard+10);
+$('pause').onclick=()=>{setRunning(!running);note(running?'':'En pausa. El rodillo se ha aflojado. Puedes seguir, o guardar la sesión y continuar la ruta otro día.')};
+$('end').onclick=()=>{if(running){setRunning(false);note('En pausa. Puedes seguir, o guardar la sesión y continuar la ruta otro día.')}else finish(false)};
+$('back').onclick=()=>{home();scrollTo(0,0)};$('share').onclick=()=>keep(out,x=>$('dmsg').textContent=x);$('down').onclick=()=>keep(out,x=>$('dmsg').textContent=x,true);$('less').onclick=()=>setHard(hard-10);$('more').onclick=()=>setHard(hard+10);
 $('zoom').onclick=()=>{near=!near;$('zoom').textContent=near?'Ver todo':'Acercar';if(ride)view($('map1'),ride.d,near)};
 $('km').oninput=preview;addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else if(running)awake()});
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
-Ble.log('Versión 11');
+Ble.log('Versión 12');
 function choose(id){
  R=ROUTES.find(r=>r.id===id)||ROUTES[0];P=R.puntos;total=P.at(-1)[0];
  const up=climb(0,total),net=P.at(-1)[3]-P[0][3];
