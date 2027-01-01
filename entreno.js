@@ -4,13 +4,15 @@
 const Entreno = (() => {
   // warm y cool en segundos; pulse: partes del pulso máximo; watts: respecto al objetivo del nivel suave; max: pendiente máxima (%)
   const LEVELS = {
-    suave: { name: 'suave', mins: [30, 40, 60], warm: 300, cool: 300, pulse: [.6, .7], watts: 1, max: 4 },
-    medio: { name: 'medio', mins: [30, 40, 60], warm: 300, cool: 300, pulse: [.7, .8], watts: 1.3, max: 5 },
-    fuerte: { name: 'fuerte', mins: [40], warm: 600, cool: 360, pulse: [0, .85], watts: 1.7, max: 6, on: 120, off: 120, times: 6 },
+    suave: { name: 'suave', warm: 300, cool: 300, pulse: [.6, .7], watts: 1, max: 4 },
+    medio: { name: 'medio', warm: 300, cool: 300, pulse: [.7, .8], watts: 1.3, max: 5 },
+    fuerte: { name: 'fuerte', pulse: [0, .85], watts: 1.7, max: 6, on: 120, off: 120,
+      // según los minutos cambia el número de tramos fuertes, nunca su duración ni la recuperación
+      by: { 30: { warm: 480, cool: 360, times: 4 }, 40: { warm: 600, cool: 360, times: 6 }, 45: { warm: 720, cool: 540, times: 6 }, 60: { warm: 960, cool: 720, times: 8 } } },
   };
   const MIN = -1, REST = .45; // pendiente mínima, y parte del objetivo en la recuperación
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const level = plan => LEVELS[plan.level] || LEVELS.suave;
+  const level = plan => { const L = LEVELS[plan.level] || LEVELS.suave; return L.by ? { ...L, ...(L.by[plan.min] || L.by[45]) } : L; };
   // Pulso máximo estimado: 208 menos 0,7 por la edad. Es orientativo: el real puede variar 10 latidos o más.
   const range = (age, name) => age >= 14 && age <= 95 ? LEVELS[name].pulse.map(k => Math.round((208 - .7 * age) * k)) : null;
 

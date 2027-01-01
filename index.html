@@ -23,7 +23,7 @@ select{font:inherit;font-weight:600;flex:1 1 260px;min-height:48px;border-radius
 input[type=checkbox]{width:26px;height:26px;accent-color:var(--sun)}
 input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 .map{position:relative;border-radius:14px;overflow:hidden;height:30vh;min-height:190px;background:#205c76}
-.map svg{width:100%;height:100%;display:block}
+.map svg{width:100%;height:100%;display:block;position:relative}.map .back{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(14px) brightness(.6)}
 .map button{position:absolute;right:8px;top:8px;min-height:44px;background:#0f2a33d9}
 .map small{position:absolute;left:0;bottom:0;background:#0f2a33cc;padding:1px 6px;font-size:10px}
 .route{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -45,19 +45,16 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <body>
 <main>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 17</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
- <div class="card" id="choice" hidden><h2>¿Qué quieres hacer?</h2><div id="picks" role="group" aria-label="Qué quieres hacer"></div></div>
- <div class="card row"><div id="newroute" style="flex:1 1 260px"><label for="route">Elige la ruta</label><select id="route" style="width:100%;margin-top:6px"></select></div><button id="tosaved" style="align-self:end">Sesiones y Garmin</button></div>
- <div class="map"><svg id="map0" role="img" aria-label="Mapa de la ruta"></svg><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
- <div class="card" id="terrain"><div class="prof"><svg id="prof0" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Perfil de la ruta"></svg><i id="mark0" style="left:0"></i></div>
-  <div class="ends soft"><span id="from"></span><span id="to"></span></div>
-  <div class="key soft"><span style="--c:var(--g1)">menos de 3 %</span><span style="--c:var(--g2)">3 a 6 %</span><span style="--c:var(--g3)">6 a 9 %</span><span style="--c:var(--g4)">más de 9 %</span></div>
-  <label id="kmrow">Empezar en el km <b id="kmv">0</b><input type="range" id="km" min="0" max="9" step="0.5" value="0"></label>
- </div>
- <div class="card" id="plan" hidden><h2>Entreno por tiempo</h2>
+ <header><p class="soft">Rodillo Mallorca · versión 18</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <div class="card" id="newer" hidden><p>Hay una versión nueva de la app.</p><button class="main" id="reload" style="width:100%;margin-top:8px">Actualizar</button></div>
+ <div class="card" id="choice" hidden><h2>¿Qué quieres hacer?</h2><div id="picks" role="group" aria-label="Qué quieres hacer"></div>
+  <h2 style="margin-top:14px">Entreno por tiempo</h2><div class="row opts" id="mins" role="group" aria-label="Entreno por tiempo, duración"></div><p class="soft" style="margin-top:6px">Toca una duración y elige después suave, medio o fuerte.</p></div>
+ <div class="card" id="plan" hidden><h2>Nivel del entreno</h2>
   <div class="row opts" id="levels" role="group" aria-label="Nivel"></div>
   <p id="about" style="margin:8px 0;font-size:15px"></p>
-  <div class="row opts" id="mins" role="group" aria-label="Duración"></div>
+  <div class="prof"><svg id="prof2" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Perfil del entreno: esfuerzo a lo largo del tiempo"></svg></div>
+  <div class="ends soft" id="ticks"></div>
+  <div class="key soft"><span style="--c:var(--g2)">calentar y calma</span><span style="--c:var(--g1)" id="keymain"></span><span style="--c:var(--g3)" id="keyhard">tramos fuertes</span></div>
   <p class="soft" id="parts" style="margin:6px 0"></p>
   <p class="soft">Si llevas tiempo sin pedalear, empieza por el suave, pasa al medio tras unas dos semanas y deja el fuerte para la quinta. Mejor 3 días no seguidos, con un solo día fuerte por semana al principio. El ejercicio ayuda a gastar energía; el peso depende también de lo que comes y de ser constante.</p><p id="week" style="margin:6px 0"></p>
   <div class="row"><input type="checkbox" id="byhr"><label for="byhr" style="flex:1">Guiarme por el pulso si conecto el reloj</label></div>
@@ -65,6 +62,13 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
    <div class="row" style="margin-top:8px"><span style="flex:1"><span id="hrname">Pulso entre</span><br><span class="soft">Puedes cambiarlo.</span></span><input id="lo" type="number" inputmode="numeric" aria-label="Pulso mínimo"><input id="hi" type="number" inputmode="numeric" aria-label="Pulso máximo"></div>
    <p class="soft" id="hrmsg" role="status" style="margin-top:6px"></p></div>
   <p style="margin-top:8px;font-size:15px">Para y pide ayuda si notas dolor en el pecho, mareo o una falta de aire que no es normal. Si tienes un problema de corazón, consulta antes con tu médico. Si tomas medicación que cambia el pulso, apaga la guía por pulso.</p></div>
+ <div class="card row"><div id="newroute" style="flex:1 1 260px"><label for="route">Elige la ruta</label><select id="route" style="width:100%;margin-top:6px"></select></div><button id="tosaved" style="align-self:end">Sesiones y Garmin</button></div>
+ <div class="map"><img class="back" alt=""><svg id="map0" role="img" aria-label="Mapa de la ruta"></svg><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
+ <div class="card" id="terrain"><div class="prof"><svg id="prof0" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Perfil de la ruta"></svg><i id="mark0" style="left:0"></i></div>
+  <div class="ends soft"><span id="from"></span><span id="to"></span></div>
+  <div class="key soft"><span style="--c:var(--g1)">menos de 3 %</span><span style="--c:var(--g2)">3 a 6 %</span><span style="--c:var(--g3)">6 a 9 %</span><span style="--c:var(--g4)">más de 9 %</span></div>
+  <label id="kmrow">Empezar en el km <b id="kmv">0</b><input type="range" id="km" min="0" max="9" step="0.5" value="0"></label>
+ </div>
  <div class="card row"><label for="kg" style="flex:1">Tu peso en kilos<br><span class="soft">Se guarda solo en este aparato.</span></label><input id="kg" type="number" inputmode="decimal" min="30" max="200" step="1" value="75"></div>
  <div class="card"><h2>Rodillo</h2><p id="tmsg" role="status">Enchúfalo y conéctalo.</p>
   <div class="row" style="margin-top:8px"><button class="main" id="tconn">Conectar rodillo</button><button id="tall">Buscar todos</button><button id="tdemo">Ver sin rodillo</button></div></div>
@@ -84,7 +88,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 
 <div id="ride" hidden>
  <p id="note" class="wide" role="status" hidden></p>
- <div class="map"><svg id="map1" role="img" aria-label="Tu posición en el mapa"></svg><button id="zoom">Ver todo</button><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
+ <div class="map"><img class="back" alt=""><svg id="map1" role="img" aria-label="Tu posición en el mapa"></svg><button id="zoom">Ver todo</button><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
  <div class="side">
   <div class="card now"><div><span class="soft" id="gname">Pendiente</span><br><b id="grade">—</b></div><div><p id="next"></p><p class="soft" id="left"></p></div></div>
   <div class="card" style="padding:8px"><div class="prof"><svg id="prof1" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Perfil con tu posición"></svg><i id="mark1"></i></div><div class="ends" style="padding:4px 4px 0;font-size:15px;flex-wrap:wrap;gap:0 10px"><span id="where"></span><span id="eta"></span></div></div>
@@ -106,11 +110,11 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b> Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 17. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 18. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=10"></script>
 <script src="fit.js?v=9"></script>
-<script src="entreno.js?v=15"></script>
+<script src="entreno.js?v=18"></script>
 <script>
 {
 const $=id=>document.getElementById(id), nf=(n,d=0)=>n.toFixed(d).replace('.',',').replace('-','−');
@@ -148,6 +152,7 @@ function drawProfile(svg){
  svg.innerHTML=s;
 }
 function drawMap(svg){
+ svg.parentNode.querySelector('.back').src=`rutas/${R.mapa.imagen}?v=10`; // rellena los lados cuando el mapa es más estrecho que la pantalla
  const l=P.map(p=>p[1]+','+p[2]).join(' ');
  svg.innerHTML=`<image href="rutas/${R.mapa.imagen}?v=10" width="${R.mapa.ancho}" height="${R.mapa.alto}" preserveAspectRatio="none"/>
  <polyline class="route" points="${l}" stroke="#10262d" stroke-width="7"/><polyline class="route" points="${l}" stroke="#fff" stroke-width="4"/>
@@ -166,9 +171,9 @@ function preview(){$('kmv').textContent=nf(startAt()/1000,1);$('mark0').style.le
 
 // ---- Entreno por tiempo ----
 const PHASES={calentar:'Calentamiento',principal:'Parte principal',fuerte:'Tramo fuerte',recupera:'Recupera',calma:'Vuelta a la calma'};
-const ABOUT={suave:['para empezar','Esfuerzo cómodo y constante: puedes hablar, pero no cantar.'],medio:['semana 3','Esfuerzo constante más exigente: puedes decir frases cortas.'],fuerte:['semana 5','Por intervalos: 6 tramos de 2 min fuertes, con 2 min para recuperar entre ellos. En los fuertes te costará hablar.']};
+const ABOUT={suave:['para empezar','Esfuerzo cómodo y constante: puedes hablar, pero no cantar.'],medio:['semana 3','Esfuerzo constante más exigente: puedes decir frases cortas.'],fuerte:['semana 5','Por intervalos: tramos fuertes de 2 min, con 2 min para recuperar después de cada uno. En los fuertes te costará hablar.']};
 const STATES={bien:['Bien','var(--g1)','Sigue así'],baja:['Afloja','var(--g3)','Pedalea más suave'],sube:['Aprieta un poco','var(--g2)','Un poco más de ritmo'],para:['Pedalea','var(--ink)','El tiempo corre al pedalear']};
-const plan={level:store.get('nivel','suave'),min:store.get('minutos',30),by:store.get('porpulso',true),age:store.get('edad',null)};
+const plan={level:store.get('nivel','suave'),min:store.get('minutos',30)===40?45:store.get('minutos',30),by:store.get('porpulso',true),age:store.get('edad',null)};
 // Recorrido del entreno: la ruta llana, ida y vuelta varias veces
 function loop(Q){
  const L=Q.at(-1)[0],out=[...Q];
@@ -181,16 +186,23 @@ const aim=l=>store.get(own('vatios',l),null)??(l==='suave'?Math.max(40,Math.min(
 const zoneOf=()=>store.get(own('zona',plan.level),null)||Entreno.range(plan.age,plan.level);
 const zone=()=>{const z=zoneOf(),f=plan.level==='fuerte';return plan.by&&z&&z[1]<=200&&(f?z[1]>=90:z[0]>=60&&z[0]<z[1])?(f?[null,z[1]]:z):null};
 function choices(box,l,now,act){$(box).replaceChildren(...l.map(([key,text,small])=>{const b=document.createElement('button'),i=document.createElement('small');b.dataset.k=key;b.setAttribute('aria-pressed',key===now);i.textContent=small;b.append(text,document.createElement('br'),i);b.onclick=()=>act(key);return b}))}
+// Las duraciones están siempre a la vista
+function showMins(now){
+ const W=aim(plan.level);
+ choices('mins',[30,45,60].map(n=>[n,n+' min',`unas ${Math.round(Entreno.kcal({level:plan.level,min:n,watts:W})/10)*10} kcal`]),now,n=>{plan.min=n;store.set('minutos',n);take('entreno')});
+}
 function showPlan(){
  if(!Entreno.LEVELS[plan.level])plan.level='suave';
- const L=Entreno.LEVELS[plan.level],hard=plan.level==='fuerte',min=L.mins.includes(plan.min)?plan.min:L.mins[0],W=aim(plan.level),z=zoneOf()||['',''];
+ const hard=plan.level==='fuerte',min=[30,45,60].includes(plan.min)?plan.min:30,L=Entreno.level({level:plan.level,min}),W=aim(plan.level),z=zoneOf()||['',''];
  const burn=n=>Math.round(Entreno.kcal({level:plan.level,min:n,watts:W})/10)*10;
  $('sure').hidden=true;$('go').hidden=false;
  choices('levels',Object.keys(ABOUT).map(k=>[k,k[0].toUpperCase()+k.slice(1),ABOUT[k][0]]),plan.level,k=>{plan.level=k;store.set('nivel',k);showPlan()});
- choices('mins',L.mins.map(n=>[n,n+' min',`unas ${burn(n)} kcal`]),min,n=>{plan.min=n;store.set('minutos',n);showPlan()});
+ showMins(pick==='entreno'?min:0);
+ drawPlan($('prof2'),{level:plan.level,min});$('ticks').replaceChildren(...[0,1,2,3].map(i=>{const x=document.createElement('span');x.textContent=nf(min*i/3,0)+(i===3?' min':'');return x}));
+ $('keymain').textContent=hard?'recuperar':'ritmo constante';$('keyhard').hidden=!hard;
  $('about').textContent=ABOUT[plan.level][1];
  $('byhr').checked=plan.by;$('hrbox').hidden=!plan.by;$('age').value=plan.age??'';$('lo').value=z[0];$('hi').value=z[1];$('lo').hidden=hard;$('hrname').textContent=hard?'Tope de pulso':'Pulso entre';
- $('parts').textContent=`${L.warm/60} min para calentar, ${hard?'24 de intervalos':min-10+' a ritmo constante'} y ${L.cool/60} de vuelta a la calma. Objetivo${hard?' en los tramos fuertes':''}: unos ${W} W, que puedes cambiar pedaleando.`;
+ $('parts').textContent=`${L.warm/60} min para calentar, ${hard?`${L.times} tramos fuertes de 2 min con su recuperación (${L.times*4} min)`:min-10+' a ritmo constante'} y ${L.cool/60} de vuelta a la calma. Objetivo${hard?' en los tramos fuertes':''}: unos ${W} W, que puedes cambiar pedaleando.`;
  $('hrmsg').textContent=zone()?(hard?'En los tramos cortos te guío por potencia, porque el pulso tarda en subir. Si pasas del tope, el 85 % del máximo calculado por la edad, aflojo el rodillo.':`Del ${L.pulse[0]*100} al ${L.pulse[1]*100} % del pulso máximo calculado por la edad.`)+' Es orientativo y puede fallar en 10 latidos o más: haz caso a cómo te sientes.':z[1]?'Revisa el pulso: tiene que estar entre 60 y 200'+(hard?'.':', y el primero ser menor.')+' Mientras, te guío por potencia.':'Sin edad ni pulso te guío por potencia.';
  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7); // lunes de esta semana
  const w=sessions().filter(s=>s.suave&&s.at*1000>=d&&s.t>=600),m=Math.round(w.reduce((a,s)=>a+s.t,0)/60);
@@ -211,7 +223,7 @@ function paintPlan(){
  const [word,c,tip]=STATES[running&&shownState||'para'];
  $('grade').textContent=running?word:'En pausa';$('grade').style.color=c;
  $('next').textContent=!running?'':guided?.high?`Pulso alto, tope ${p.hi}. Pedalea más suave`:guided?.byPulse&&ph==='principal'?`${tip}. Pulso entre ${p.lo} y ${p.hi}`:`${tip}. Objetivo: ${guided?.goal??'—'} W`;
- $('left').textContent=`${PHASES[ph]}${ph==='fuerte'?` ${n} de ${Entreno.level(p).times}`:''}: quedan ${clock(until-ride.t)}`+(p.hi&&guided&&!guided.byPulse?'. Sin pulso: te guío por potencia':'');
+ $('left').textContent=`${PHASES[ph]}${ph==='fuerte'?` ${n} de ${Entreno.level(p).times}`:''}: quedan ${clock(until-ride.t)}`+(until<p.min*60?`. Después: ${PHASES[Entreno.phase(until,p).ph].toLowerCase()}`:'')+(p.hi&&guided&&!guided.byPulse?'. Sin pulso: te guío por potencia':'');
  $('hv').textContent=Math.round(p.watts)+' W';
  $('where').textContent=`${clock(ride.t)} de ${p.min}:00 · ${Math.floor(Math.min(1,ride.t/p.min/60)*100)} %`;$('eta').textContent='Quedan '+clock(left);
  $('mark1').style.left=Math.min(100,ride.t/p.min/60*100)+'%';
@@ -308,7 +320,7 @@ function fileOf(s){
  const route=ROUTES.find(r=>r.id===(s.ruta||'sa-calobra'));
  const pts=s.s.map(([t,d,v,w,c,h])=>{const [,,alt,lat,lon]=locate(d,route.puntos);return{t,d:Math.max(0,d-s.from),v,w,c,h,alt,lat,lon}});
  const bytes=Fit.encode({pts,timer:s.t,kcal:s.kcal,ascent:s.up}),w=new Date(s.s[0][0]*1000),z=n=>String(n).padStart(2,'0');
- return new File([bytes],`${s.demo?'prueba-':''}${route.id}-${w.getFullYear()}-${z(w.getMonth()+1)}-${z(w.getDate())}-${z(w.getHours())}${z(w.getMinutes())}.fit`,{type:'application/octet-stream'});
+ return new File([bytes],`${s.demo?'prueba-':''}${route.id.replace(/-2$/,'')}-${w.getFullYear()}-${z(w.getMonth()+1)}-${z(w.getDate())}-${z(w.getHours())}${z(w.getMinutes())}.fit`,{type:'application/octet-stream'});
 }
 function download(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 async function keep(s,say,direct){
@@ -367,16 +379,24 @@ function finish(top){
 // Al abrir se elige entre seguir algo que quedó a medias o empezar. 'pausa', 'nueva' o el id de una ruta con avance.
 let pick='nueva',road='sa-calobra'; // road: última ruta de verdad elegida
 const reached=id=>{const r=ROUTES.find(x=>x.id===id),a=store.get('avance-'+id,0);return a>0&&a<r.puntos.at(-1)[0]?a:0};
+// Una ruta con trazado nuevo sustituye a la anterior, que se conserva solo para sus sesiones guardadas.
+const current=id=>ROUTES.find(r=>r.id===id)?.sustituida||id;
+// El avance de la ruta anterior pasa al mismo lugar de la nueva
+function migrate(){for(const r of ROUTES)if(r.sustituida&&reached(r.id)){
+ const d=reached(r.id),[,,,lat,lon]=locate(d,r.puntos),n=ROUTES.find(x=>x.id===r.sustituida);
+ const far=p=>Math.hypot(p[4]-lat,(p[5]-lon)*.77),best=n.puntos.filter(p=>p[0]>=d&&p[0]<=d+1500).reduce((a,p)=>!a||far(p)<far(a)?p:a,null);
+ if(best&&best[0]>reached(n.id))store.set('avance-'+n.id,best[0]);store.del('avance-'+r.id)}}
 function options(){
+ migrate();
  const s=store.get('salida',null),km=(r,d)=>`${r.nombre}, km ${nf(d/1000,1)} de ${nf(r.puntos.at(-1)[0]/1000,1)}`;
  return [...(s?[['pausa','Seguir la sesión en pausa: '+(s.plan?`entreno ${Entreno.level(s.plan).name}, ${clock(s.t)} de ${s.plan.min}:00`:km(routeOf(s),s.d))]]:[]),
-  ...ROUTES.filter(r=>r.id!=='entreno'&&reached(r.id)&&!(s&&routeOf(s)===r)).map(r=>[r.id,'Seguir '+km(r,reached(r.id))]),['nueva','Empezar una ruta'],['entreno','Entreno por tiempo: suave, medio o fuerte']];
+  ...ROUTES.filter(r=>r.id!=='entreno'&&reached(r.id)&&!(s&&routeOf(s)===r)).map(r=>[r.id,'Seguir '+km(r,reached(r.id))]),['nueva','Empezar una ruta']];
 }
 function startAt(){return pick==='entreno'?0:pick==='nueva'?+$('km').value*1000:pick==='pausa'?store.get('salida',null).d:reached(pick)}
 function take(k){
  pick=k;$('sure').hidden=true;$('go').hidden=false;const fresh=k==='nueva',id=k==='pausa'?routeOf(store.get('salida',null)).id:k;
- if(!fresh)choose(id);else if(R.id==='entreno')choose(road);
- const l=options();$('choice').hidden=l.length<2;
+ if(!fresh)choose(id);else{const c=current(R.id==='entreno'?road:R.id);if(c!==R.id)choose(c)}
+ const l=options();$('choice').hidden=false;showMins(0);
  $('picks').replaceChildren(...l.map(([key,text])=>{const b=document.createElement('button');b.textContent=text;b.dataset.k=key;b.setAttribute('aria-pressed',key===k);b.onclick=()=>take(key);return b}));
  $('newroute').hidden=$('kmrow').hidden=!fresh;
  const e=R.id==='entreno';$('plan').hidden=k!=='entreno';$('terrain').hidden=$('basis').hidden=e;
@@ -387,7 +407,7 @@ function home(){
  screen='setup';$('done').hidden=true;$('setup').style.display='contents';
  const s=store.get('salida',null);if(s&&Date.now()-(s.s?.at(-1)?.[0]||0)*1000>3*3600e3)settle();
  const l=options().map(x=>x[0]),last=store.get('ruta',null);
- showSaved();estimate();take(l.includes('pausa')?'pausa':l.includes(last)?last:'nueva');buttons();
+ showSaved();estimate();take(l.includes('pausa')?'pausa':last==='entreno'||l.includes(last)?last:'nueva');buttons();
 }
 function begin(d){
  if(!demo&&!settle()){tmsg('No cabe otra sesión en este aparato. Guarda el archivo de alguna sesión y bórrala.',true);return}
@@ -418,13 +438,25 @@ $('byhr').onchange=()=>{plan.by=$('byhr').checked;store.set('porpulso',plan.by);
 $('age').onchange=()=>{const a=Math.round(+$('age').value);plan.age=Entreno.range(a,'suave')?a:null;store.set('edad',plan.age);for(const l in Entreno.LEVELS)store.del(own('zona',l));showPlan()};
 for(const i of['lo','hi'])$(i).onchange=()=>{store.set(own('zona',plan.level),[Math.round(+$('lo').value),Math.round(+$('hi').value)]);showPlan()};
 $('kg').onchange=()=>{weigh();store.set('peso',rider);estimate();take(pick)};addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else if(running)awake()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else if(running)awake();else lookForNew()});
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
 document.querySelectorAll('.garmin').forEach(b=>b.onclick=async()=>{const u='https://connect.garmin.com/modern/import-data';
  try{await navigator.clipboard.writeText(u);b.textContent='Copiada. Pégala en Safari'}catch{b.textContent='Escribe en Safari: '+u.slice(8)}});
-Ble.log('Versión 17');
+// Versión nueva: se carga sola si no hay nada conectado ni en marcha; si no, se ofrece con un botón
+const MINE=18;
+async function lookForNew(){
+ try{
+  const n=+(await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text()).match(/versión (\d+)</)?.[1];
+  if(!(n>MINE))return;
+  const go=()=>{sessionStorage.setItem('rodillo-version',n);location.replace(location.pathname+'?v='+n)};
+  $('newer').hidden=false;$('reload').onclick=go;
+  if(screen==='setup'&&!trainer.connected&&!watchOn&&+sessionStorage.getItem('rodillo-version')!==n)go();
+ }catch(e){/* sin conexión: se sigue con esta */}
+}
+lookForNew();
+Ble.log('Versión '+MINE);
 // Potencia de las últimas sesiones de más de 5 minutos; si no hay, 100 W
 function estimate(){
  const l=sessions().filter(s=>s.t>300&&!s.suave).slice(0,5),t=l.reduce((a,s)=>a+s.t,0),k=l.reduce((a,s)=>a+(s.kcal??store.get('sesion-'+s.at,{}).kcal??0),0);
@@ -446,11 +478,11 @@ function choose(id){
  $('km').max=Math.floor(total/500-1)/2;$('km').value=0;
  for(const i of[0,1]){drawProfile($('prof'+i));drawMap($('map'+i))}
 }
-const json=f=>fetch('rutas/'+f+'.json?v=13').then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
+const json=f=>fetch('rutas/'+f+'.json?v=18').then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
 json('rutas').then(ids=>Promise.all(ids.map(json))).then(l=>{
  const flat=l.find(r=>r.id==='porto-pi-arenal');
  ROUTES=[...l,{...flat,id:'entreno',nombre:'Entreno suave',tipo:null,puntos:loop(flat.puntos)}];weigh();estimate();
- choose(store.get('ruta',null));home();setInterval(step,250);
+ choose(current(store.get('ruta',null)));home();setInterval(step,250);
 }).catch(e=>{$('facts').textContent='No se han podido cargar las rutas. Recarga la página. ['+e.message+']'});
 }
 </script>

@@ -21,17 +21,18 @@ to_deg = Transformer.from_crs(25831, 4326, always_xy=True)
 # 'preferir': calles que se eligen antes que otras. 'llana': altitud muy suavizada, para no inventar cuestas.
 # 'carretera': por asfalto y respetando los sentidos únicos. 'suave': metros de suavizado de la altitud. 'cima': la ruta acaba en el punto más alto.
 # 'tipo': grupo en el que sale en la app.
-SALIDA = (2.6838, 39.6142)  # Camí vell de Bunyola, junto al Carrer de Sa Cabana
+# Si cambia el trazado de una ruta publicada, se le da otro id y la anterior se queda con 'sustituida': así siguen valiendo sus sesiones guardadas.
+SALIDA = (2.6821, 39.6129)  # Camí vell de Bunyola, cruce con el Camí de sa Fita
 RUTAS = {
     'sa-calobra': {'nombre': 'Sa Calobra', 'desde': 'Puerto de sa Calobra', 'hasta': 'Coll dels Reis', 'final': '¡Arriba! Coll dels Reis', 'tipo': 'De montaña', 'cima': True,
                    'tramos': [('c01084', 'c01d02'), ('c01d02', '9ea1a0'), ('9ea1a0', 'ad92a5')]},
     'porto-pi-arenal': {'nombre': "Porto Pi a s'Arenal", 'desde': 'Porto Pi', 'hasta': "s'Arenal", 'final': "¡Has llegado a s'Arenal!", 'tipo': 'Cortas y suaves',
                         'por': [(2.6262, 39.5512), (2.7118, 39.5347), (2.7200, 39.5354), (2.7519, 39.5030)], 'preferir': ["carretera de s'Arenal", 'Carrer de Cartago'], 'llana': True},
-    'marratxi-santa-maria': {'nombre': 'Marratxí a Santa Maria', 'desde': 'Marratxí', 'hasta': 'Santa Maria del Camí', 'final': '¡Has llegado a Santa Maria!',
+    'marratxi-santa-maria-2': {'nombre': 'Marratxí a Santa Maria', 'desde': 'Marratxí', 'hasta': 'Santa Maria del Camí', 'final': '¡Has llegado a Santa Maria!',
                              'tipo': 'Cortas y suaves', 'por': [SALIDA, (2.7745, 39.6505)], 'preferir': ["Carretera vella d'Inca"], 'carretera': True, 'suave': 70},
-    'marratxi-alaro': {'nombre': 'Marratxí a Alaró', 'desde': 'Marratxí', 'hasta': 'Alaró', 'final': '¡Has llegado a Alaró!',
+    'marratxi-alaro-2': {'nombre': 'Marratxí a Alaró', 'desde': 'Marratxí', 'hasta': 'Alaró', 'final': '¡Has llegado a Alaró!',
                        'tipo': 'Medias, con cuestas', 'por': [SALIDA, (2.7735, 39.6512), (2.7911, 39.7058)], 'carretera': True, 'suave': 60},
-    'marratxi-coll-soller': {'nombre': 'Marratxí al Coll de Sóller', 'desde': 'Marratxí', 'hasta': 'Coll de Sóller', 'final': '¡Arriba! Coll de Sóller',
+    'marratxi-coll-soller-2': {'nombre': 'Marratxí al Coll de Sóller', 'desde': 'Marratxí', 'hasta': 'Coll de Sóller', 'final': '¡Arriba! Coll de Sóller',
                              'tipo': 'De montaña', 'por': [SALIDA, (2.6995, 39.6960), (2.6859, 39.7326)], 'carretera': True, 'suave': 50, 'cima': True},
 }
 COSTE = {'cycleway': 1, 'pedestrian': 1.8, 'footway': 2.5, 'path': 1.8, 'living_street': 1.6, 'residential': 1.7, 'unclassified': 1.7,
