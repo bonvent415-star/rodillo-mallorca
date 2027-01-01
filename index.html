@@ -32,7 +32,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600}a{color:
 </head>
 <body>
 <main>
-<header><h1>Prueba del rodillo</h1><p class="soft">Elite Drivo II</p></header>
+<header><h1>Prueba del rodillo</h1><p class="soft">Elite Drivo II · versión 4</p></header>
 <section id="nobt" hidden>
  <h2>Este navegador no puede usar el Bluetooth</h2>
  <p>En iPhone y iPad, instala <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>, que es gratis, y abre esta misma dirección dentro de Bluefy. En ordenador o Android, usa Chrome.</p>
@@ -80,7 +80,9 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600}a{color:
 <script>
 {
 const $=id=>document.getElementById(id), nf=(n,d)=>n.toFixed(d).replace('.',',').replace('-','−');
-const FTMS=0x1826, BIKE=0x2AD2, CTRL=0x2AD9, FEAT=0x2ACC;
+// Bluefy rechaza los identificadores numéricos (0x1826): hay que escribirlos enteros, como texto.
+const uuid=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
+const FTMS=uuid(0x1826), BIKE=uuid(0x2AD2), CTRL=uuid(0x2AD9), FEAT=uuid(0x2ACC), POWER=uuid(0x1818), CADENCE=uuid(0x1816), INFO=uuid(0x180A);
 const ELITE='347b0001-7635-408b-8918-8ff3949ce592';
 const RESULT={1:'correcto',2:'no admitido',3:'parámetro incorrecto',4:'ha fallado',5:'control no permitido'};
 const MAX=12, MIN=-5, STEP=0.5, TICK=500;
@@ -90,6 +92,26 @@ const log=t=>{const p=$('log');p.textContent=(p.textContent+new Date().toLocaleT
 const msg=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 const test=(id,ok)=>$(id).className=ok?'ok':'bad';
 const hex=v=>[...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+
+// Bluefy a veces falla con un número suelto en vez de un error normal.
+const errText=e=>e&&typeof e==='object'?(e.name||'Error')+': '+(e.message||'sin texto'):'código '+String(e);
+let available='sin comprobar';
+// Abre la lista de aparatos. Si el navegador rechaza la petición al instante, prueba la siguiente forma.
+async function choose(label,options){
+ const errors=[];
+ for(let i=0;i<options.length;i++){
+  const t0=Date.now();
+  try{return await navigator.bluetooth.requestDevice(options[i])}catch(e){
+   const ms=Date.now()-t0,quick=ms<400;
+   errors.push('intento '+(i+1)+': '+errText(e)+' ('+ms+' ms)');
+   log(label+', '+errors[errors.length-1]);
+   if(!quick)break; // la lista se abrió y se cerró sin elegir
+   if(i===options.length-1)throw {rejected:true,text:errors.join(' · ')};
+  }
+ }
+ throw {rejected:false,text:errors.join(' · ')};
+}
+const why=e=>' ['+e.text+' · Bluetooth: '+available+']';
 
 // Indoor Bike Data (FTMS): los campos van en este orden y solo están si su bit lo indica.
 function parseBike(v){
@@ -163,7 +185,7 @@ async function tick(){
  busy=true;
  // Al subir se avanza por escalones; al bajar se afloja de golpe.
  const next=target>from?Math.min(target,from+STEP):target;
- try{await sendGrade(sent===null?0:next)}catch(e){log('Error al enviar: '+e.message)}
+ try{await sendGrade(sent===null?0:next)}catch(e){log('Error al enviar: '+errText(e))}
  busy=false;
 }
 setInterval(tick,TICK);
@@ -192,13 +214,15 @@ async function start(l,name){
 async function connect(all){
  if(isDemo){isDemo=false;clearTotals()}
  for(const k of['t1','t2','t3','t4'])$(k).className='';
- const optionalServices=[FTMS,0x1818,0x1816,0x180A,ELITE];
+ const optionalServices=[FTMS,POWER,CADENCE,INFO,ELITE], allDevices=[{acceptAllDevices:true,optionalServices},{acceptAllDevices:true,optionalServices:[FTMS]}];
  let dev, mine=++session;
  const stop=()=>{try{dev.gatt.disconnect()}catch(e){}};
  try{
-  $('conn').disabled=$('all').disabled=$('demo').disabled=true;
-  dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices}:
-   {filters:[{services:[FTMS]},{services:[0x1818]},{namePrefix:'DRIVO'},{namePrefix:'Drivo'},{namePrefix:'ELITE'},{namePrefix:'Elite'}],optionalServices});
+  msg('Abriendo la lista de aparatos…');
+  const d=await choose('Rodillo',all?allDevices:
+   [{filters:[{services:[FTMS]},{services:[POWER]},{namePrefix:'DRIVO'},{namePrefix:'Drivo'},{namePrefix:'ELITE'},{namePrefix:'Elite'}],optionalServices},...allDevices]);
+  if(mine!==session)return;
+  dev=d;$('conn').disabled=$('all').disabled=$('demo').disabled=true;
   msg('Conectando con '+(dev.name||'el rodillo')+'…');log('Aparato: '+(dev.name||'sin nombre'));
   dev.addEventListener('gattserverdisconnected',()=>{if(mine!==session)return;log('Desconectado');reset('Se ha cortado la conexión con el rodillo.',true)});
   const srv=await dev.gatt.connect();
@@ -214,13 +238,14 @@ async function connect(all){
   let cp=null;
   try{cp=await svc.getCharacteristic(CTRL);
    cp.addEventListener('characteristicvaluechanged',e=>{if(mine===session)onReply(e.target.value)});
-   await cp.startNotifications()}catch(e){log('Sin control: '+e.message);cp=null}
+   await cp.startNotifications()}catch(e){log('Sin control: '+errText(e));cp=null}
   if(mine!==session)return;
   await start({control:!!cp,write:b=>cp.writeValueWithResponse?cp.writeValueWithResponse(b):cp.writeValue(b),close:stop},dev.name||'el rodillo');
  }catch(e){
-  log(e.name+': '+e.message);
-  if(dev){session++;stop();test('t1',false);reset('No se ha podido conectar. Comprueba que está enchufado y que ninguna otra app lo está usando.',true)}
-  else msg('No se ha elegido ningún aparato. Si no aparecía, usa «buscar todos».');
+  if(mine!==session)return;
+  if(dev){log(errText(e));session++;stop();test('t1',false);reset('No se ha podido conectar. Comprueba que está enchufado y que ninguna otra app lo está usando. ['+errText(e)+']',true)}
+  else if(e.rejected)msg('El navegador no ha abierto la lista de aparatos.'+why(e),true);
+  else msg('La lista se ha cerrado sin elegir aparato. Si el rodillo no salía, usa «buscar todos».'+(e.text?why(e):' ['+errText(e)+']'));
  }finally{$('conn').disabled=$('all').disabled=!navigator.bluetooth;$('demo').disabled=false}
 }
 // Rodillo simulado: habla el mismo idioma que el real para poder ver la pantalla sin él.
@@ -237,7 +262,7 @@ function demo(){
   setTimeout(()=>{if(mine===session)onReply(new DataView(new Uint8Array([0x80,b[0],1]).buffer))},60)}},'un rodillo simulado (esto no es tu Drivo)');
 }
 // Reloj o banda de pulso: servicio estándar de frecuencia cardiaca, aparte del rodillo.
-const HEART=0x180D, PULSE=0x2A37;
+const HEART=uuid(0x180D), PULSE=uuid(0x2A37);
 let watch=null, beat=0, watchTry=0, watchAll=false;
 function parsePulse(v){const f=v.getUint8(0),wide=f&1,o={bpm:wide?v.getUint16(1,true):v.getUint8(1)};
  if(f&8)o.energy=v.getUint16(wide?3:2,true);return o}
@@ -248,10 +273,12 @@ function onPulse(v){
 }
 function watchEnd(text){watch=null;beat=0;$('h').textContent='—';$('hconn').hidden=false;$('hoff').hidden=true;$('hmsg').textContent=text}
 async function connectWatch(){
- const mine=++watchTry;let dev;
- $('hconn').disabled=true;
+ const mine=++watchTry,any={acceptAllDevices:true,optionalServices:[HEART]};let dev;
  try{
-  dev=await navigator.bluetooth.requestDevice(watchAll?{acceptAllDevices:true,optionalServices:[HEART]}:{filters:[{services:[HEART]}]});
+  $('hmsg').textContent='Abriendo la lista de aparatos…';
+  const d=await choose('Reloj',watchAll?[any]:[{filters:[{services:[HEART]}]},any]);
+  if(mine!==watchTry)return;
+  dev=d;$('hconn').disabled=true;
   $('hmsg').textContent='Conectando con '+(dev.name||'el reloj')+'…';
   dev.addEventListener('gattserverdisconnected',()=>{if(mine!==watchTry)return;log('Reloj desconectado');watchEnd('Se ha cortado la conexión con el reloj.')});
   const ch=await (await (await dev.gatt.connect()).getPrimaryService(HEART)).getCharacteristic(PULSE);
@@ -260,10 +287,11 @@ async function connectWatch(){
   if(mine!==watchTry)return;
   watch=dev;watchAll=false;$('hconn').textContent='Conectar reloj';$('hconn').hidden=true;$('hoff').hidden=false;$('hmsg').textContent='Reloj conectado: '+(dev.name||'sin nombre');
  }catch(e){
-  log('Reloj, '+e.name+': '+e.message);watchTry++;
+  if(mine!==watchTry)return;
+  if(dev)log('Reloj, '+errText(e));watchTry++;
   if(dev)try{dev.gatt.disconnect()}catch(x){}
   watchAll=true;$('hconn').textContent='Buscar el reloj entre todos';
-  watchEnd(dev?'Ese aparato no envía el pulso. Comprueba que el reloj está transmitiendo.':'No se ha elegido el reloj. Si no aparecía, comprueba que está transmitiendo el pulso.');
+  watchEnd(dev?'Ese aparato no envía el pulso. Comprueba que el reloj está transmitiendo. ['+errText(e)+']':e.rejected?'El navegador no ha abierto la lista de aparatos.'+why(e):'No se ha elegido el reloj. Si no aparecía, comprueba que está transmitiendo el pulso.');
  }finally{$('hconn').disabled=false}
 }
 setInterval(()=>{if(beat&&Date.now()-beat>8000)$('h').textContent='—'},1000);
@@ -278,6 +306,10 @@ $('off').onclick=async()=>{const l=link;setTarget(0);
  if(link!==l)return;reset('Desconectado.');l?.close()};
 $('copy').onclick=async()=>{const t=navigator.userAgent+'\n'+$('log').textContent;
  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
+(async()=>{
+ try{available=navigator.bluetooth?.getAvailability?(await navigator.bluetooth.getAvailability()?'disponible':'no disponible'):'sin dato'}catch(e){available=errText(e)}
+ log('Versión 4 · Bluetooth: '+available);
+})();
 if(!navigator.bluetooth){$('nobt').hidden=false;$('conn').disabled=$('all').disabled=$('hconn').disabled=true}
 }
 </script>
