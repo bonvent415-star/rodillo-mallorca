@@ -5,7 +5,7 @@ Página web para recorrer rutas de Mallorca con un rodillo inteligente compatibl
 - `index.html`: la app. En iPhone o iPad se abre con el navegador Bluefy; en ordenador o Android, con Chrome.
 - `ble.js`: conexión Bluetooth con el rodillo y con el reloj.
 - `prueba.html`: prueba de conexión.
-- `fit.js`: archivo de cada sesión, en formato FIT y TCX.
+- `fit.js`: archivo de actividad FIT de cada sesión.
 - `entreno.js`: entrenos por tiempo en tres niveles, guiados por pulso o por potencia.
 - `rutas/`: datos de cada ruta. Se generan con `datos/genera_ruta.py`, que explica cómo añadir otra. `rutas/rutas.json` es la lista que muestra la app.
 
