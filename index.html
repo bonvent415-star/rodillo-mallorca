@@ -15,7 +15,7 @@ h1{font-size:30px;line-height:1.1;margin:0}h2{font-size:19px;margin:0 0 6px}p{ma
 .soft{color:var(--soft);font-size:14px;line-height:1.35}
 .card{background:var(--panel);border-radius:14px;padding:14px}
 button{font:inherit;font-weight:600;min-height:50px;border:0;border-radius:12px;padding:8px 14px;background:var(--btn);color:var(--ink);touch-action:manipulation}
-button:disabled{opacity:.45}#picks{display:grid;gap:8px}#picks button{text-align:left;border:2px solid transparent}#mins button{border:2px solid transparent;flex:1 1 90px;line-height:1.2}#mins small{font-weight:400}#mins button[aria-pressed=true],#picks button[aria-pressed=true]{border-color:var(--sun);background:var(--bg)}#picks button[aria-pressed=true]::before{content:"✓ ";color:var(--sun)}button.main{background:var(--sun);color:#231700}
+button:disabled{opacity:.45}#picks{display:grid;gap:8px}#picks button{text-align:left;border:2px solid transparent}.row.opts{flex-wrap:nowrap}.opts button{border:2px solid transparent;flex:1 1 0!important;padding:8px 4px;line-height:1.2}.opts small{font-weight:400}.opts button[aria-pressed=true],#picks button[aria-pressed=true]{border-color:var(--sun);background:var(--bg)}#picks button[aria-pressed=true]::before{content:"✓ ";color:var(--sun)}button.main{background:var(--sun);color:#231700}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>button{flex:1 1 130px}
 input[type=number]{font:inherit;width:96px;min-height:48px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:6px 10px}
@@ -45,7 +45,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <body>
 <main>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 14</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 15</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="choice" hidden><h2>¿Qué quieres hacer?</h2><div id="picks" role="group" aria-label="Qué quieres hacer"></div></div>
  <div class="card row"><div id="newroute" style="flex:1 1 260px"><label for="route">Elige la ruta</label><select id="route" style="width:100%;margin-top:6px"></select></div><button id="tosaved" style="align-self:end">Sesiones y Garmin</button></div>
  <div class="map"><svg id="map0" role="img" aria-label="Mapa de la ruta"></svg><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
@@ -54,14 +54,15 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
   <div class="key soft"><span style="--c:var(--g1)">menos de 3 %</span><span style="--c:var(--g2)">3 a 6 %</span><span style="--c:var(--g3)">6 a 9 %</span><span style="--c:var(--g4)">más de 9 %</span></div>
   <label id="kmrow">Empezar en el km <b id="kmv">0</b><input type="range" id="km" min="0" max="9" step="0.5" value="0"></label>
  </div>
- <div class="card" id="plan" hidden><h2>Entreno suave</h2>
-  <p class="soft">Esfuerzo cómodo y constante: deberías poder hablar, pero no cantar. Ayuda a gastar energía; el peso depende también de lo que comes y de ser constante.</p>
-  <div class="row" id="mins" role="group" aria-label="Duración" style="margin-top:8px"></div>
+ <div class="card" id="plan" hidden><h2>Entreno por tiempo</h2>
+  <div class="row opts" id="levels" role="group" aria-label="Nivel"></div>
+  <p id="about" style="margin:8px 0;font-size:15px"></p>
+  <div class="row opts" id="mins" role="group" aria-label="Duración"></div>
   <p class="soft" id="parts" style="margin:6px 0"></p>
-  <p class="soft">Para volver poco a poco, 3 días por semana y mejor no seguidos: 30 min las dos primeras semanas, 40 las dos siguientes y luego 60 si vas cómodo. Cualquier día puedes elegir la que te apetezca.</p><p id="week" style="margin:6px 0"></p>
+  <p class="soft">Si llevas tiempo sin pedalear, empieza por el suave, pasa al medio tras unas dos semanas y deja el fuerte para la quinta. Mejor 3 días no seguidos, con un solo día fuerte por semana al principio. El ejercicio ayuda a gastar energía; el peso depende también de lo que comes y de ser constante.</p><p id="week" style="margin:6px 0"></p>
   <div class="row"><input type="checkbox" id="byhr"><label for="byhr" style="flex:1">Guiarme por el pulso si conecto el reloj</label></div>
   <div id="hrbox"><div class="row" style="margin-top:8px"><label for="age" style="flex:1">Tu edad<br><span class="soft">Solo en este aparato.</span></label><input id="age" type="number" inputmode="numeric" min="14" max="95"></div>
-   <div class="row" style="margin-top:8px"><span style="flex:1">Pulso entre<br><span class="soft">Puedes cambiarlo.</span></span><input id="lo" type="number" inputmode="numeric" aria-label="Pulso mínimo"><input id="hi" type="number" inputmode="numeric" aria-label="Pulso máximo"></div>
+   <div class="row" style="margin-top:8px"><span style="flex:1"><span id="hrname">Pulso entre</span><br><span class="soft">Puedes cambiarlo.</span></span><input id="lo" type="number" inputmode="numeric" aria-label="Pulso mínimo"><input id="hi" type="number" inputmode="numeric" aria-label="Pulso máximo"></div>
    <p class="soft" id="hrmsg" role="status" style="margin-top:6px"></p></div>
   <p style="margin-top:8px;font-size:15px">Para y pide ayuda si notas dolor en el pecho, mareo o una falta de aire que no es normal. Si tienes un problema de corazón, consulta antes con tu médico. Si tomas medicación que cambia el pulso, apaga la guía por pulso.</p></div>
  <div class="card row"><label for="kg" style="flex:1">Tu peso en kilos<br><span class="soft">Se guarda solo en este aparato.</span></label><input id="kg" type="number" inputmode="decimal" min="30" max="200" step="1" value="75"></div>
@@ -71,6 +72,10 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
   <p class="soft">Si es un Garmin: apaga el Bluetooth del teléfono que tiene emparejado, abre en el reloj la actividad «Carrera virtual» y conéctalo aquí desde otro aparato, como el iPad. El reloj solo envía el pulso; las calorías las calcula la app con la potencia del rodillo.</p>
   <div class="row" style="margin-top:8px"><button id="hconn">Conectar reloj</button><button id="hall">Buscar todos</button></div></div>
  <p class="soft" id="need">Conecta el rodillo para poder empezar.</p>
+ <div class="card" id="sure" hidden><h2>Antes del entreno fuerte</h2>
+  <p>No lo hagas sin hablar antes con tu médico si tienes un problema de corazón, la tensión alta sin controlar o tomas medicación que cambia el pulso, o si te ha dolido el pecho o te has mareado al hacer esfuerzo.</p>
+  <p style="margin-top:6px">Para y pide ayuda si notas dolor en el pecho, mareo, palpitaciones o una falta de aire que no es normal.</p>
+  <div class="row" style="margin-top:10px"><button class="main" id="yes">No es mi caso, empezar</button><button id="no">Mejor uno suave</button></div></div>
  <button class="main" id="go" disabled>Empezar</button>
  <div class="card" id="saved"><h2>Sesiones y Garmin</h2><p class="soft" id="none">Aún no hay ninguna sesión guardada en este aparato. Aparecerá aquí cuando termines una salida con el rodillo, aunque no acabes la ruta, con el botón «Guardar para Garmin».</p><div id="list"></div><p class="soft" id="smsg" role="status"></p>
   <p class="soft">Las sesiones están solo en este aparato. Para pasarlas a Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari.</p></div>
@@ -88,6 +93,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
    <div><span class="soft">Km/h</span><b id="v">0</b></div><div><span class="soft">Tiempo</span><b id="t">0:00</b></div><div><span class="soft">Kcal</span><b id="k">0</b></div>
   </div>
   <div class="card hard"><button id="less" aria-label="Menos dureza">−</button><div><span id="hname">Dureza</span> <b id="hv"></b><p class="soft" id="sentv">&nbsp;</p></div><button id="more" aria-label="Más dureza">+</button></div>
+  <button id="easy" hidden>Más suave</button>
   <div class="row"><button class="main" id="pause">Pausa</button><button id="again" hidden>Conectar rodillo</button><button id="end">Terminar</button></div>
  </div>
 </div>
@@ -100,11 +106,11 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari. Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 14. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 15. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=10"></script>
 <script src="fit.js?v=9"></script>
-<script src="entreno.js?v=14"></script>
+<script src="entreno.js?v=15"></script>
 <script>
 {
 const $=id=>document.getElementById(id), nf=(n,d=0)=>n.toFixed(d).replace('.',',').replace('-','−');
@@ -159,9 +165,10 @@ function view(svg,d,close){
 function preview(){$('kmv').textContent=nf(startAt()/1000,1);$('mark0').style.left=startAt()/total*100+'%';view($('map0'),startAt(),false)}
 
 // ---- Entreno por tiempo ----
-const PHASES={calentar:'Calentamiento',principal:'Parte principal',calma:'Vuelta a la calma'};
+const PHASES={calentar:'Calentamiento',principal:'Parte principal',fuerte:'Tramo fuerte',recupera:'Recupera',calma:'Vuelta a la calma'};
+const ABOUT={suave:['para empezar','Esfuerzo cómodo y constante: puedes hablar, pero no cantar.'],medio:['semana 3','Esfuerzo constante más exigente: puedes decir frases cortas.'],fuerte:['semana 5','Por intervalos: 6 tramos de 2 min fuertes, con 2 min para recuperar entre ellos. En los fuertes te costará hablar.']};
 const STATES={bien:['Bien','var(--g1)','Sigue así'],baja:['Afloja','var(--g3)','Pedalea más suave'],sube:['Aprieta un poco','var(--g2)','Un poco más de ritmo'],para:['Pedalea','var(--ink)','El tiempo corre al pedalear']};
-const plan={min:store.get('minutos',30),by:store.get('porpulso',true),age:store.get('edad',null),hr:store.get('zona',null)};
+const plan={level:store.get('nivel','suave'),min:store.get('minutos',30),by:store.get('porpulso',true),age:store.get('edad',null)};
 // Recorrido del entreno: la ruta llana, ida y vuelta varias veces
 function loop(Q){
  const L=Q.at(-1)[0],out=[...Q];
@@ -169,32 +176,42 @@ function loop(Q){
  return out;
 }
 // Objetivo de partida: algo por debajo de lo habitual, o el último que se usó
-const aim=()=>store.get('vatios',null)??Math.max(40,Math.min(160,Math.round(usual*.7/5)*5));
-const zone=()=>{const z=plan.hr||Entreno.range(plan.age);return plan.by&&z&&z[0]>=60&&z[1]<=200&&z[0]<z[1]?z:null};
+const own=(k,l)=>k+(l==='suave'?'':'-'+l); // cada nivel recuerda lo suyo
+const aim=l=>store.get(own('vatios',l),null)??(l==='suave'?Math.max(40,Math.min(160,Math.round(usual*.7/5)*5)):Math.min(250,Math.round(aim('suave')*Entreno.LEVELS[l].watts/5)*5));
+const zoneOf=()=>store.get(own('zona',plan.level),null)||Entreno.range(plan.age,plan.level);
+const zone=()=>{const z=zoneOf(),f=plan.level==='fuerte';return plan.by&&z&&z[1]<=200&&(f?z[1]>=90:z[0]>=60&&z[0]<z[1])?(f?[null,z[1]]:z):null};
+function choices(box,l,now,act){$(box).replaceChildren(...l.map(([key,text,small])=>{const b=document.createElement('button'),i=document.createElement('small');b.dataset.k=key;b.setAttribute('aria-pressed',key===now);i.textContent=small;b.append(text,document.createElement('br'),i);b.onclick=()=>act(key);return b}))}
 function showPlan(){
- const z=plan.hr||Entreno.range(plan.age)||['',''];
- $('mins').replaceChildren(...[30,40,60].map(n=>{const b=document.createElement('button');b.dataset.min=n;b.setAttribute('aria-pressed',n===plan.min);b.append(n+' min');
-  const i=document.createElement('small');i.textContent=n===30?'para empezar':`unas ${Math.round(Entreno.kcal(n,aim())/10)*10} kcal`;b.append(document.createElement('br'),i);b.onclick=()=>{plan.min=n;store.set('minutos',n);showPlan()};return b}));$('byhr').checked=plan.by;$('hrbox').hidden=!plan.by;$('age').value=plan.age??'';$('lo').value=z[0];$('hi').value=z[1];
- $('parts').textContent=`5 min para calentar, ${plan.min-10} a ritmo cómodo y 5 de vuelta a la calma. Objetivo: unos ${aim()} W, que puedes cambiar pedaleando.`;
- $('hrmsg').textContent=zone()?'Esfuerzo suave, del 60 al 70 % del pulso máximo calculado por la edad. Es orientativo y puede fallar en 10 latidos o más: si puedes hablar sin ahogarte, vas bien.':z[0]?'Revisa los dos números: el primero tiene que ser menor, entre 60 y 200. Mientras, te guío por potencia.':'Sin edad ni pulso te guío por potencia.';
+ if(!Entreno.LEVELS[plan.level])plan.level='suave';
+ const L=Entreno.LEVELS[plan.level],hard=plan.level==='fuerte',min=L.mins.includes(plan.min)?plan.min:L.mins[0],W=aim(plan.level),z=zoneOf()||['',''];
+ const burn=n=>Math.round(Entreno.kcal({level:plan.level,min:n,watts:W})/10)*10;
+ $('sure').hidden=true;$('go').hidden=false;
+ choices('levels',Object.keys(ABOUT).map(k=>[k,k[0].toUpperCase()+k.slice(1),ABOUT[k][0]]),plan.level,k=>{plan.level=k;store.set('nivel',k);showPlan()});
+ choices('mins',L.mins.map(n=>[n,n+' min',`unas ${burn(n)} kcal`]),min,n=>{plan.min=n;store.set('minutos',n);showPlan()});
+ $('about').textContent=ABOUT[plan.level][1];
+ $('byhr').checked=plan.by;$('hrbox').hidden=!plan.by;$('age').value=plan.age??'';$('lo').value=z[0];$('hi').value=z[1];$('lo').hidden=hard;$('hrname').textContent=hard?'Tope de pulso':'Pulso entre';
+ $('parts').textContent=`${L.warm/60} min para calentar, ${hard?'24 de intervalos':min-10+' a ritmo constante'} y ${L.cool/60} de vuelta a la calma. Objetivo${hard?' en los tramos fuertes':''}: unos ${W} W, que puedes cambiar pedaleando.`;
+ $('hrmsg').textContent=zone()?(hard?'En los tramos cortos te guío por potencia, porque el pulso tarda en subir. Si pasas del tope, el 85 % del máximo calculado por la edad, aflojo el rodillo.':`Del ${L.pulse[0]*100} al ${L.pulse[1]*100} % del pulso máximo calculado por la edad.`)+' Es orientativo y puede fallar en 10 latidos o más: haz caso a cómo te sientes.':z[1]?'Revisa el pulso: tiene que estar entre 60 y 200'+(hard?'.':', y el primero ser menor.')+' Mientras, te guío por potencia.':'Sin edad ni pulso te guío por potencia.';
  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7); // lunes de esta semana
  const w=sessions().filter(s=>s.suave&&s.at*1000>=d&&s.t>=600),m=Math.round(w.reduce((a,s)=>a+s.t,0)/60);
- $('week').textContent=w.length?`Esta semana llevas ${w.length} ${w.length>1?'entrenos':'entreno'} y ${m} min.`:'Esta semana aún no has hecho ninguno.';
- $('name').textContent='Entreno suave';$('facts').textContent=`${plan.min} min · unas ${Math.round(Entreno.kcal(plan.min,aim())/10)*10} kcal aprox. · por la costa de Palma`;
+ $('week').textContent=(w.length?`Esta semana llevas ${w.length} ${w.length>1?'entrenos':'entreno'} y ${m} min.`:'Esta semana aún no has hecho ninguno.')+(hard&&w.some(s=>s.nivel==='fuerte')?' Ya has hecho uno fuerte: hoy te conviene más uno suave o medio.':'');
+ $('name').textContent='Entreno '+L.name;$('facts').textContent=`${min} min · unas ${burn(min)} kcal aprox. · por la costa de Palma`;
+ return min;
 }
-function drawPlan(svg,min){
- const X=t=>t/min/60*1000,bar=(a,b,y1,y2,c)=>`<polygon points="${X(a)},100 ${X(a)},${y1} ${X(b)},${y2} ${X(b)},100" fill="${c}"/>`,e=min*60;
- svg.innerHTML=bar(0,Entreno.WARM,60,25,'var(--g2)')+bar(Entreno.WARM,e-Entreno.COOL,25,25,'var(--g1)')+bar(e-Entreno.COOL,e,25,70,'var(--g2)');
+function drawPlan(svg,p){
+ const e=p.min*60,C={principal:'var(--g1)',recupera:'var(--g1)',fuerte:'var(--g3)'};let h='';
+ for(let a=0;a<e;){const {ph,until}=Entreno.phase(a,p),X=t=>t/e*1000,Y=t=>100-78*Entreno.share(t,p);h+=`<polygon points="${X(a)},100 ${X(a)},${Y(a)} ${X(until)},${Y(until-.01)} ${X(until)},100" fill="${C[ph]||'var(--g2)'}"/>`;a=until}
+ svg.innerHTML=h;
 }
 let guided=null,shownState='',stateAt=0;
 function paintPlan(){
- const p=ride.plan,left=Math.max(0,p.min*60-ride.t),ph=Entreno.phase(ride.t,p.min),until=ph==='calentar'?Entreno.WARM:ph==='principal'?p.min*60-Entreno.COOL:p.min*60;
+ const p=ride.plan,left=Math.max(0,p.min*60-ride.t),{ph,until,n}=Entreno.phase(ride.t,p);
  // El aviso no cambia más de una vez cada 4 segundos, para que no parpadee
  if(guided&&guided.state!==shownState&&(Date.now()-stateAt>4000||guided.state==='para')){shownState=guided.state;stateAt=Date.now()}
  const [word,c,tip]=STATES[running&&shownState||'para'];
  $('grade').textContent=running?word:'En pausa';$('grade').style.color=c;
- $('next').textContent=!running?'':guided?.byPulse&&ph==='principal'?`${tip}. Pulso entre ${p.lo} y ${p.hi}`:`${tip}. Objetivo: ${guided?.goal??'—'} W`;
- $('left').textContent=`${PHASES[ph]}: quedan ${clock(until-ride.t)}`+(p.lo&&guided&&!guided.byPulse?'. Sin pulso: te guío por potencia':'');
+ $('next').textContent=!running?'':guided?.high?`Pulso alto, tope ${p.hi}. Pedalea más suave`:guided?.byPulse&&ph==='principal'?`${tip}. Pulso entre ${p.lo} y ${p.hi}`:`${tip}. Objetivo: ${guided?.goal??'—'} W`;
+ $('left').textContent=`${PHASES[ph]}${ph==='fuerte'?` ${n} de ${Entreno.level(p).times}`:''}: quedan ${clock(until-ride.t)}`+(p.hi&&guided&&!guided.byPulse?'. Sin pulso: te guío por potencia':'');
  $('hv').textContent=Math.round(p.watts)+' W';
  $('where').textContent=`${clock(ride.t)} de ${p.min}:00 · ${Math.floor(Math.min(1,ride.t/p.min/60)*100)} %`;$('eta').textContent='Quedan '+clock(left);
  $('mark1').style.left=Math.min(100,ride.t/p.min/60*100)+'%';
@@ -233,7 +250,7 @@ function weigh(){const kg=parseFloat($('kg').value.replace(',','.'));rider=kg>=3
 async function open(r){
  weigh();$('kg').value=rider;store.set('peso',rider);
  r.s??=[];r.pace??=usual;etaAt=0;ride=r;screen='ride';guided=null;shownState='';
- const e=!!r.plan;$('gname').textContent=e?'Ritmo':'Pendiente';$('hname').textContent=e?'Esfuerzo':'Dureza';$('less').ariaLabel=e?'Menos esfuerzo':'Menos dureza';$('more').ariaLabel=e?'Más esfuerzo':'Más dureza';$('grade').style.fontSize=e?'30px':'';$('grade').style.whiteSpace=e?'normal':'';e?drawPlan($('prof1'),r.plan.min):drawProfile($('prof1'));
+ const e=!!r.plan;$('gname').textContent=e?'Ritmo':'Pendiente';$('hname').textContent=e?'Esfuerzo':'Dureza';$('less').ariaLabel=e?'Menos esfuerzo':'Menos dureza';$('more').ariaLabel=e?'Más esfuerzo':'Más dureza';$('grade').style.fontSize=e?'30px':'';$('grade').style.whiteSpace=e?'normal':'';$('easy').hidden=!e;e?drawPlan($('prof1'),r.plan):drawProfile($('prof1'));
  $('setup').style.display='none';$('ride').hidden=false;scrollTo(0,0);note('');setHard(hard);
  setRunning(true);last=Date.now();paint();
  if(!await awake())note('Para que la pantalla no se apague, pon el bloqueo automático del iPhone en «Nunca» (Ajustes, Pantalla y brillo).');
@@ -241,7 +258,7 @@ async function open(r){
 // En el entreno, los botones cambian el objetivo; en las rutas, la dureza
 function adjust(n){
  if(!ride?.plan)return setHard(hard+n*10);
- const p=ride.plan;p.watts=p.base=Math.max(30,Math.min(250,Math.round(p.watts/5)*5+n*5));p.wait=40;if(!ride.demo)store.set('vatios',p.watts);paintPlan();
+ const p=ride.plan;p.watts=p.base=Math.max(30,Math.min(250,Math.round(p.watts/5)*5+n*5));p.wait=40;if(!ride.demo)store.set(own('vatios',p.level||'suave'),p.watts);paintPlan();
 }
 function setHard(h){hard=Math.max(30,Math.min(130,h));store.set('dureza',hard);$('hv').textContent=hard+' %'}
 let last=Date.now(),etaAt=0;
@@ -314,8 +331,8 @@ function showSaved(){
 }
 const routeOf=r=>ROUTES.find(x=>x.id===(r.ruta||'sa-calobra'))||ROUTES[0];
 // Datos de una sesión a partir de la salida en curso
-function pack(r){const Q=routeOf(r);return{ruta:Q.id,nombre:r.plan?`Entreno suave (${r.plan.min} min)`:Q.nombre,s:r.s||[],from:r.from,km:(r.d-r.from)/1000,t:r.t,kcal:Math.round(kcal(r)),up:Math.round(climb(r.from,r.d,Q.puntos)),demo:r.demo}}
-function put(o){const at=o.s[0][0];return store.set('sesion-'+at,o)&&store.set('sesiones',[{at,nombre:o.nombre,km:o.km,t:o.t,kcal:o.kcal,suave:o.ruta==='entreno'},...sessions().filter(x=>x.at!==at)])}
+function pack(r){const Q=routeOf(r);return{ruta:Q.id,nivel:r.plan&&(r.plan.level||'suave'),nombre:r.plan?`Entreno ${Entreno.level(r.plan).name} (${r.plan.min} min)`:Q.nombre,s:r.s||[],from:r.from,km:(r.d-r.from)/1000,t:r.t,kcal:Math.round(kcal(r)),up:Math.round(climb(r.from,r.d,Q.puntos)),demo:r.demo}}
+function put(o){const at=o.s[0][0];return store.set('sesion-'+at,o)&&store.set('sesiones',[{at,nombre:o.nombre,km:o.km,t:o.t,kcal:o.kcal,suave:o.ruta==='entreno',nivel:o.nivel},...sessions().filter(x=>x.at!==at)])}
 // La sesión es lo de un día; el avance es hasta dónde se ha llegado en la ruta. Se guardan por separado.
 function progress(r){const Q=routeOf(r);if(r.plan)return;r.d<Q.puntos.at(-1)[0]?store.set('avance-'+Q.id,r.d):store.del('avance-'+Q.id);store.set('ruta',Q.id)}
 // Guarda como sesión una salida que quedó a medias al cerrarse la página. Devuelve false si no cabe.
@@ -352,18 +369,18 @@ let pick='nueva',road='sa-calobra'; // road: última ruta de verdad elegida
 const reached=id=>{const r=ROUTES.find(x=>x.id===id),a=store.get('avance-'+id,0);return a>0&&a<r.puntos.at(-1)[0]?a:0};
 function options(){
  const s=store.get('salida',null),km=(r,d)=>`${r.nombre}, km ${nf(d/1000,1)} de ${nf(r.puntos.at(-1)[0]/1000,1)}`;
- return [...(s?[['pausa','Seguir la sesión en pausa: '+(s.plan?`entreno suave, ${clock(s.t)} de ${s.plan.min}:00`:km(routeOf(s),s.d))]]:[]),
-  ...ROUTES.filter(r=>r.id!=='entreno'&&reached(r.id)&&!(s&&routeOf(s)===r)).map(r=>[r.id,'Seguir '+km(r,reached(r.id))]),['nueva','Empezar una ruta'],['entreno','Entreno suave por tiempo, para gastar energía']];
+ return [...(s?[['pausa','Seguir la sesión en pausa: '+(s.plan?`entreno ${Entreno.level(s.plan).name}, ${clock(s.t)} de ${s.plan.min}:00`:km(routeOf(s),s.d))]]:[]),
+  ...ROUTES.filter(r=>r.id!=='entreno'&&reached(r.id)&&!(s&&routeOf(s)===r)).map(r=>[r.id,'Seguir '+km(r,reached(r.id))]),['nueva','Empezar una ruta'],['entreno','Entreno por tiempo: suave, medio o fuerte']];
 }
 function startAt(){return pick==='entreno'?0:pick==='nueva'?+$('km').value*1000:pick==='pausa'?store.get('salida',null).d:reached(pick)}
 function take(k){
- pick=k;const fresh=k==='nueva',id=k==='pausa'?routeOf(store.get('salida',null)).id:k;
+ pick=k;$('sure').hidden=true;$('go').hidden=false;const fresh=k==='nueva',id=k==='pausa'?routeOf(store.get('salida',null)).id:k;
  if(!fresh)choose(id);else if(R.id==='entreno')choose(road);
  const l=options();$('choice').hidden=l.length<2;
  $('picks').replaceChildren(...l.map(([key,text])=>{const b=document.createElement('button');b.textContent=text;b.dataset.k=key;b.setAttribute('aria-pressed',key===k);b.onclick=()=>take(key);return b}));
  $('newroute').hidden=$('kmrow').hidden=!fresh;
  const e=R.id==='entreno';$('plan').hidden=k!=='entreno';$('terrain').hidden=$('basis').hidden=e;
- if(e){showPlan();$('go').textContent=k==='pausa'?'Seguir el entreno':'Empezar el entreno';if(k==='pausa')$('facts').textContent='En pausa';preview();return}
+ if(e){showPlan();$('go').textContent=k==='pausa'?'Seguir el entreno':'Empezar el entreno';if(k==='pausa'){const p=store.get('salida',null).plan;$('name').textContent='Entreno '+Entreno.level(p).name;$('facts').textContent='En pausa'}preview();return}
  $('go').textContent=fresh?'Empezar':'Seguir desde el km '+nf(startAt()/1000,1)+' (quedan unos '+span(duration(P,startAt(),usual))+')';preview();
 }
 function home(){
@@ -375,7 +392,7 @@ function home(){
 function begin(d){
  if(!demo&&!settle()){tmsg('No cabe otra sesión en este aparato. Guarda el archivo de alguna sesión y bórrala.',true);return}
  const z=pick==='entreno'?zone()||[]:0;if(z&&!demo)store.set('ruta','entreno');
- open({...(z&&{plan:{min:plan.min,watts:aim(),base:aim(),lo:z[0],hi:z[1],grade:0}}),ruta:R.id,d,from:d,v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
+ open({...(z&&{plan:{level:plan.level,min:showPlan(),watts:aim(plan.level),base:aim(plan.level),lo:z[0],hi:z[1],grade:0}}),ruta:R.id,d,from:d,v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
 }
 
 $('tconn').onclick=()=>connect(false);$('tall').onclick=()=>connect(true);$('again').onclick=()=>connect(false);
@@ -386,7 +403,9 @@ const watchConnect=async all=>{
  try{const n=await watch.connect(all);if(n){watchOn=true;$('hmsg').textContent='Reloj conectado: '+n;$('hconn').textContent='Desconectar reloj'}}catch(e){$('hmsg').textContent=e.message}
  $('hall').hidden=watchOn};
 $('hconn').onclick=()=>watchConnect(false);$('hall').onclick=()=>watchConnect(true);
-$('go').onclick=()=>{if(pick==='pausa')open({...store.get('salida',null),v:0,demo});else begin(startAt())};
+$('go').onclick=()=>{if(pick==='pausa')open({...store.get('salida',null),v:0,demo});else if(pick==='entreno'&&plan.level==='fuerte'){$('sure').hidden=false;$('go').hidden=true;$('sure').scrollIntoView({behavior:'smooth',block:'center'})}else begin(startAt())};
+$('yes').onclick=()=>{if(trainer.connected)begin(0)};$('no').onclick=()=>{plan.level='suave';store.set('nivel','suave');showPlan();$('plan').scrollIntoView({behavior:'smooth'})};
+$('easy').onclick=()=>{Entreno.ease(ride.plan);trainer.setGrade(running?ride.plan.grade:0,running);paintPlan()};
 $('tosaved').onclick=()=>$('saved').scrollIntoView({behavior:'smooth'});
 $('route').onchange=()=>{choose($('route').value);store.set('ruta',R.id);preview()};
 const REST=()=>ride.plan?'Puedes seguir, o guardar lo que llevas.':'Puedes seguir, o guardar la sesión y continuar la ruta otro día.';
@@ -396,14 +415,14 @@ $('back').onclick=()=>{home();scrollTo(0,0)};$('share').onclick=()=>keep(out,x=>
 $('zoom').onclick=()=>{near=!near;$('zoom').textContent=near?'Ver todo':'Acercar';if(ride)view($('map1'),ride.d,near)};
 $('km').oninput=preview;
 $('byhr').onchange=()=>{plan.by=$('byhr').checked;store.set('porpulso',plan.by);showPlan()};
-$('age').onchange=()=>{const a=Math.round(+$('age').value);plan.age=Entreno.range(a)?a:null;plan.hr=null;store.set('edad',plan.age);store.set('zona',null);showPlan()};
-for(const i of['lo','hi'])$(i).onchange=()=>{plan.hr=[Math.round(+$('lo').value),Math.round(+$('hi').value)];store.set('zona',plan.hr);showPlan()};
+$('age').onchange=()=>{const a=Math.round(+$('age').value);plan.age=Entreno.range(a,'suave')?a:null;store.set('edad',plan.age);for(const l in Entreno.LEVELS)store.del(own('zona',l));showPlan()};
+for(const i of['lo','hi'])$(i).onchange=()=>{store.set(own('zona',plan.level),[Math.round(+$('lo').value),Math.round(+$('hi').value)]);showPlan()};
 $('kg').onchange=()=>{weigh();store.set('peso',rider);estimate();take(pick)};addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else if(running)awake()});
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
-Ble.log('Versión 14');
+Ble.log('Versión 15');
 // Potencia de las últimas sesiones de más de 5 minutos; si no hay, 100 W
 function estimate(){
  const l=sessions().filter(s=>s.t>300&&!s.suave).slice(0,5),t=l.reduce((a,s)=>a+s.t,0),k=l.reduce((a,s)=>a+(s.kcal??store.get('sesion-'+s.at,{}).kcal??0),0);

@@ -6,7 +6,7 @@ Página web para recorrer rutas de Mallorca con un rodillo inteligente compatibl
 - `ble.js`: conexión Bluetooth con el rodillo y con el reloj.
 - `prueba.html`: prueba de conexión.
 - `fit.js`: archivo de actividad FIT de cada sesión.
-- `entreno.js`: entreno suave por tiempo, guiado por pulso o por potencia.
+- `entreno.js`: entrenos por tiempo en tres niveles, guiados por pulso o por potencia.
 - `rutas/`: datos de cada ruta. Se generan con `datos/genera_ruta.py`, que explica cómo añadir otra. `rutas/rutas.json` es la lista que muestra la app.
 
 Se publica con GitHub Pages desde la rama `main`, carpeta raíz. No hay compilación.
