@@ -54,7 +54,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <div class="card"><h2>Rodillo</h2><p id="tmsg" role="status">Enchúfalo y conéctalo.</p>
   <div class="row" style="margin-top:8px"><button class="main" id="tconn">Conectar rodillo</button><button id="tall">Buscar todos</button><button id="tdemo">Ver sin rodillo</button></div></div>
  <div class="card"><h2>Reloj</h2><p id="hmsg" role="status" class="soft">Opcional. Activa antes «Transmitir frecuencia cardiaca».</p>
-  <div class="row" style="margin-top:8px"><button id="hconn">Conectar reloj</button></div></div>
+  <div class="row" style="margin-top:8px"><button id="hconn">Conectar reloj</button><button id="hall">Buscar todos</button></div></div>
  <button class="main" id="go" disabled>Empezar</button>
  <button id="resume" hidden></button>
  <p class="soft" id="bt" hidden>Este navegador no puede usar el Bluetooth. En iPhone o iPad, abre esta página con <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>; en ordenador o Android, con Chrome.</p>
@@ -80,9 +80,9 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <p class="soft">Calorías estimadas con tu potencia. No coincidirán exactamente con las del reloj.</p>
  <button class="main" id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 7. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
-<script src="ble.js?v=6"></script>
+<script src="ble.js?v=7"></script>
 <script>
 {
 const $=id=>document.getElementById(id), nf=(n,d=0)=>n.toFixed(d).replace('.',',').replace('-','−');
@@ -131,7 +131,7 @@ const trainer=Ble.trainer({
   tmsg('Se ha cortado la conexión con el rodillo.',true);buttons()}
 });
 const watch=Ble.watch({pulse(b){pulse={bpm:b,at:Date.now()};if(screen==='setup')$('hmsg').textContent='Reloj conectado. Pulso: '+b},
- lost(){pulse.at=0;watchOn=false;$('hconn').textContent='Conectar reloj';$('hmsg').textContent='Se ha cortado la conexión con el reloj.'}});
+ lost(){pulse.at=0;watchOn=false;$('hall').hidden=false;$('hconn').textContent='Conectar reloj';$('hmsg').textContent='Se ha cortado la conexión con el reloj.'}});
 let watchOn=false;
 const tmsg=(t,bad)=>{$('tmsg').textContent=t;$('tmsg').className=bad?'bad':''};
 function note(t,bad){$('note').hidden=!t;$('note').textContent=t||'';$('note').className='wide card'+(bad?' bad':'')}
@@ -199,10 +199,12 @@ function home(){screen='setup';$('done').hidden=true;$('setup').style.display='c
 
 $('tconn').onclick=()=>connect(false);$('tall').onclick=()=>connect(true);$('again').onclick=()=>connect(false);
 $('tdemo').onclick=async()=>{demo=true;await trainer.demo();tmsg('Rodillo simulado: pedalea solo. No es tu Drivo.');buttons()};
-$('hconn').onclick=async()=>{
- if(watchOn){watch.disconnect();watchOn=false;pulse.at=0;$('hconn').textContent='Conectar reloj';$('hmsg').textContent='Reloj desconectado.';return}
+const watchConnect=async all=>{
+ if(watchOn){watch.disconnect();watchOn=false;pulse.at=0;$('hconn').textContent='Conectar reloj';$('hmsg').textContent='Reloj desconectado.';$('hall').hidden=false;return}
  $('hmsg').textContent='Abriendo la lista de aparatos…';
- try{const n=await watch.connect(false);if(n){watchOn=true;$('hmsg').textContent='Reloj conectado: '+n;$('hconn').textContent='Desconectar reloj'}}catch(e){$('hmsg').textContent=e.message}};
+ try{const n=await watch.connect(all);if(n){watchOn=true;$('hmsg').textContent='Reloj conectado: '+n;$('hconn').textContent='Desconectar reloj'}}catch(e){$('hmsg').textContent=e.message}
+ $('hall').hidden=watchOn};
+$('hconn').onclick=()=>watchConnect(false);$('hall').onclick=()=>watchConnect(true);
 $('go').onclick=()=>open({d:start0(),from:start0(),v:0,t:0,work:0,beats:0,bt:0,top:0,demo});
 $('resume').onclick=()=>open({...store.get('salida',null),v:0,demo});
 $('pause').onclick=()=>{setRunning(!running);note(running?'':'En pausa. El rodillo se ha aflojado.')};
@@ -214,7 +216,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
-Ble.log('Versión 6');
+Ble.log('Versión 7');
 fetch('rutas/sa-calobra.json?v=6').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(r=>{
  R=r;P=r.puntos;total=P.at(-1)[0];
  $('facts').textContent=`${nf(total/1000,1)} km · ${Math.round(P.at(-1)[3]-P[0][3])} m de subida · ${nf((P.at(-1)[3]-P[0][3])/total*100,1)} % de media`;

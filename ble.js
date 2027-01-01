@@ -17,7 +17,7 @@ const Ble = (() => {
         const ms = Date.now() - t0;
         errors.push(errText(e) + ' (' + ms + ' ms)');
         log(label + ', ' + errors.at(-1));
-        if (ms >= 400) throw Error('No has elegido ningún aparato. Si no salía en la lista, usa «Buscar todos».');
+        if (ms >= 400) throw Error('No has elegido ningún aparato. Si no salía en la lista, usa «Buscar todos». [' + errors.at(-1) + ']');
       }
     }
     throw Error('El navegador no ha abierto la lista de aparatos. [' + errors.join(' · ') + ']');
@@ -144,7 +144,7 @@ const Ble = (() => {
     return {
       async connect(all) {
         const mine = ++turn, any = { acceptAllDevices: true, optionalServices: [HEART] };
-        const d = await choose('Reloj', all ? [any] : [{ filters: [{ services: [HEART] }] }, any]);
+        const d = await choose('Reloj', all ? [any] : [{ filters: [{ services: [HEART] }, { namePrefix: 'epix' }, { namePrefix: 'EPIX' }, { namePrefix: 'Garmin' }], optionalServices: [HEART] }, any]);
         if (mine !== turn) return null;
         try {
           d.addEventListener('gattserverdisconnected', () => { if (mine !== turn) return; turn++; dev = null; log('Reloj desconectado'); events.lost(); });
@@ -155,7 +155,7 @@ const Ble = (() => {
           return d.name || 'reloj';
         } catch (e) {
           turn++; try { d.gatt.disconnect(); } catch (x) {}
-          log('Reloj, ' + errText(e));
+          log('Reloj elegido: ' + (d.name || 'sin nombre') + ', ' + errText(e));
           throw Error('Ese aparato no envía el pulso. Comprueba que el reloj está transmitiendo. [' + errText(e) + ']');
         }
       },
