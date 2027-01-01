@@ -44,7 +44,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <body>
 <main>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 12</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 13</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="choice" hidden><h2>¿Seguir o empezar?</h2><div id="picks" role="group" aria-label="Seguir o empezar"></div></div>
  <div class="card row"><div id="newroute" style="flex:1 1 260px"><label for="route">Elige la ruta</label><select id="route" style="width:100%;margin-top:6px"></select></div><button id="tosaved" style="align-self:end">Sesiones y Garmin</button></div>
  <div class="map"><svg id="map0" role="img" aria-label="Mapa de la ruta"></svg><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
@@ -71,7 +71,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <div class="map"><svg id="map1" role="img" aria-label="Tu posición en el mapa"></svg><button id="zoom">Ver todo</button><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
  <div class="side">
   <div class="card now"><div><span class="soft">Pendiente</span><br><b id="grade">—</b></div><div><p id="next"></p><p class="soft" id="left"></p></div></div>
-  <div class="card" style="padding:8px"><div class="prof"><svg id="prof1" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Perfil con tu posición"></svg><i id="mark1"></i></div></div>
+  <div class="card" style="padding:8px"><div class="prof"><svg id="prof1" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Perfil con tu posición"></svg><i id="mark1"></i></div><div class="ends" style="padding:4px 4px 0;font-size:15px;flex-wrap:wrap;gap:0 10px"><span id="where"></span><span id="eta"></span></div></div>
   <div class="card data">
    <div><span class="soft">Potencia, W</span><b id="w">—</b></div><div><span class="soft">Cadencia</span><b id="c">—</b></div><div><span class="soft">Pulso</span><b id="h">—</b></div>
    <div><span class="soft">Km/h</span><b id="v">0</b></div><div><span class="soft">Tiempo</span><b id="t">0:00</b></div><div><span class="soft">Kcal</span><b id="k">0</b></div>
@@ -89,7 +89,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari. Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 12. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 13. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=10"></script>
 <script src="fit.js?v=9"></script>
@@ -100,9 +100,10 @@ let full=false;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rodillo-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('rodillo-'+k,JSON.stringify(v));return true}catch(e){if(!full)Ble.log('No se puede guardar: '+e.name);full=true;return false}},del(k){try{localStorage.removeItem('rodillo-'+k)}catch(e){}}};
 const clock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const color=g=>g<3?'var(--g1)':g<6?'var(--g2)':g<9?'var(--g3)':'var(--g4)';
-const LIMIT=15, BIKE=12; // tope de pendiente que se envía (%), peso de la bici (kg)
+const LIMIT=15, BIKE=12, CRAWL=.3; // velocidad mínima si se pedalea (m/s); tope de pendiente que se envía (%), peso de la bici (kg)
 let ROUTES=[],R=null,P=null,total=0;      // rutas, ruta elegida, sus puntos y su longitud
 let ride=null,running=false,screen='setup',near=true,hard=store.get('dureza',70),rider=75;
+let usual=100; // potencia media esperada (W) para calcular tiempos
 let live={power:0,cadence:0,at:0},pulse={bpm:0,at:0},lastSave=0,lock=null,demo=false;
 
 // ---- Ruta ----
@@ -111,6 +112,16 @@ function locate(d,P){let a=0,b=P.length-1;while(b-a>1){const m=(a+b)>>1;P[m][0]<
 const height=(d,Q=P)=>locate(Math.max(0,Math.min(Q.at(-1)[0],d)),Q)[2];
 // Metros de subida acumulada entre dos puntos de la ruta
 function climb(a,b,Q=P){let s=0,h=height(a,Q);for(const p of Q)if(p[0]>a&&p[0]<b){s+=Math.max(0,p[3]-h);h=p[3]}return s+Math.max(0,height(b,Q)-h)}
+// Segundos que se tarda desde el metro d hasta el final con una potencia constante
+function duration(Q,d,watts){
+ const m=rider+BIKE;let s=0,a=d,h=height(d,Q);
+ for(const p of Q){if(p[0]<=d)continue;
+  const L=p[0]-a,t=Math.atan((p[3]-h)/L),f=m*9.81*(Math.sin(t)+.005*Math.cos(t));let lo=CRAWL,hi=25;
+  for(let i=0;i<18;i++){const v=(lo+hi)/2;v*(f+.21*v*v)<watts*.97?lo=v:hi=v}
+  s+=L/lo;a=p[0];h=p[3]}
+ return s;
+}
+const span=s=>{const m=Math.round(s/60);return m<1?'menos de 1 min':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
 function gradeAt(d){const a=Math.max(0,d-10),b=Math.min(total,d+30);return (height(b)-height(a))/(b-a)*100}
 function drawProfile(svg){
  const hs=P.map(p=>p[3]),lo=Math.min(...hs),hi=Math.max(lo+60,...hs),X=d=>d/total*1000,Y=h=>94-(h-lo)/(hi-lo)*86,step=total/40;let s='';
@@ -164,14 +175,15 @@ async function awake(){
 }
 function setRunning(on){running=on;$('pause').textContent=on?'Pausa':'Seguir';$('end').textContent=on?'Terminar':'Guardar sesión y salir';if(!on){ride&&(ride.v=0);trainer.setGrade(0,false);save()}else awake()}
 function save(){if(ride&&!ride.demo&&!store.set('salida',ride))note('Este aparato no deja guardar más. No cierres la página hasta terminar y guardar el archivo.',true);lastSave=Date.now()}
+function weigh(){const kg=parseFloat($('kg').value.replace(',','.'));rider=kg>=30&&kg<=200?kg:75}
 async function open(r){
- const kg=parseFloat($('kg').value.replace(',','.'));rider=kg>=30&&kg<=200?kg:75;$('kg').value=rider;store.set('peso',rider);
- r.s??=[];ride=r;screen='ride';$('setup').style.display='none';$('ride').hidden=false;scrollTo(0,0);note('');setHard(hard);
+ weigh();$('kg').value=rider;store.set('peso',rider);
+ r.s??=[];r.pace??=usual;etaAt=0;ride=r;screen='ride';$('setup').style.display='none';$('ride').hidden=false;scrollTo(0,0);note('');setHard(hard);
  setRunning(true);last=Date.now();paint();
  if(!await awake())note('Para que la pantalla no se apague, pon el bloqueo automático del iPhone en «Nunca» (Ajustes, Pantalla y brillo).');
 }
 function setHard(h){hard=Math.max(30,Math.min(130,h));store.set('dureza',hard);$('hv').textContent=hard+' %'}
-let last=Date.now();
+let last=Date.now(),etaAt=0;
 function step(){
  const now=Date.now(),dt=Math.min(1,(now-last)/1000);last=now;
  if(!ride||screen!=='ride')return;
@@ -179,8 +191,9 @@ function step(){
  if(running){
   const g=gradeAt(ride.d),m=rider+BIKE,a=Math.atan(g/100);
   // Avance real según potencia, peso y pendiente; no depende de la marcha que lleves.
-  for(let i=0;i<5;i++){const push=power*.97/Math.max(ride.v,1.2),drag=m*9.81*(Math.sin(a)+.005*Math.cos(a))+.21*ride.v**2;
-   ride.v=Math.max(0,ride.v+(push-drag)/m*dt/5);ride.d+=ride.v*dt/5}
+  for(let i=0;i<5;i++){const push=Math.min(400,power*.97/Math.max(ride.v,CRAWL)),drag=m*9.81*(Math.sin(a)+.005*Math.cos(a))+.21*ride.v**2;
+   ride.v=Math.max(power>0?CRAWL:0,ride.v+(push-drag)/m*dt/5);ride.d+=ride.v*dt/5}
+  if(power>0)ride.pace+=(power-ride.pace)*dt/(300+dt); // media de los últimos minutos
   if(power>0||ride.v>.3){ride.t+=dt;ride.work+=power*dt;if(beat){ride.beats+=beat*dt;ride.bt+=dt}
    // Un registro por segundo: hora, metros, velocidad, potencia, cadencia y pulso.
    const sec=Math.floor(now/1000);if(sec!==ride.s.at(-1)?.[0])ride.s.push([sec,Math.round(ride.d*10)/10,Math.round(ride.v*100)/100,power,fresh?Math.round(live.cadence):0,beat])}
@@ -199,6 +212,8 @@ function paint(fresh=false,beat=0){
  $('left').textContent='Quedan '+nf((total-ride.d)/1000,1)+' km y '+Math.round(climb(ride.d,total))+' m de subida';
  $('w').textContent=fresh?live.power:'—';$('c').textContent=fresh?Math.round(live.cadence):'—';$('h').textContent=beat||'—';
  $('v').textContent=nf(ride.v*3.6,1);$('t').textContent=clock(ride.t);$('k').textContent=Math.round(kcal());
+ $('where').textContent=`Km ${nf(ride.d/1000,1)} de ${nf(total/1000,1)} · ${Math.floor(ride.d/total*100)} %`;
+ if(Date.now()-etaAt>3000||!running){etaAt=Date.now();$('eta').textContent='Quedan unos '+span(duration(P,ride.d,Math.max(20,ride.pace)))}
  $('mark1').style.left=ride.d/total*100+'%';view($('map1'),ride.d,near);
 }
 // ---- Archivo de la sesión ----
@@ -232,7 +247,7 @@ function showSaved(){
 const routeOf=r=>ROUTES.find(x=>x.id===(r.ruta||'sa-calobra'))||ROUTES[0];
 // Datos de una sesión a partir de la salida en curso
 function pack(r){const Q=routeOf(r);return{ruta:Q.id,nombre:Q.nombre,s:r.s||[],from:r.from,km:(r.d-r.from)/1000,t:r.t,kcal:Math.round(kcal(r)),up:Math.round(climb(r.from,r.d,Q.puntos)),demo:r.demo}}
-function put(o){const at=o.s[0][0];return store.set('sesion-'+at,o)&&store.set('sesiones',[{at,nombre:o.nombre,km:o.km,t:o.t},...sessions().filter(x=>x.at!==at)])}
+function put(o){const at=o.s[0][0];return store.set('sesion-'+at,o)&&store.set('sesiones',[{at,nombre:o.nombre,km:o.km,t:o.t,kcal:o.kcal},...sessions().filter(x=>x.at!==at)])}
 // La sesión es lo de un día; el avance es hasta dónde se ha llegado en la ruta. Se guardan por separado.
 function progress(r){const Q=routeOf(r);r.d<Q.puntos.at(-1)[0]?store.set('avance-'+Q.id,r.d):store.del('avance-'+Q.id);store.set('ruta',Q.id)}
 // Guarda como sesión una salida que quedó a medias al cerrarse la página. Devuelve false si no cabe.
@@ -278,13 +293,13 @@ function take(k){
  const l=options();$('choice').hidden=l.length<2;
  $('picks').replaceChildren(...l.map(([key,text])=>{const b=document.createElement('button');b.textContent=text;b.dataset.k=key;b.setAttribute('aria-pressed',key===k);b.onclick=()=>take(key);return b}));
  $('newroute').hidden=$('kmrow').hidden=!fresh;
- $('go').textContent=fresh?'Empezar':'Seguir desde el km '+nf(startAt()/1000,1);preview();
+ $('go').textContent=fresh?'Empezar':'Seguir desde el km '+nf(startAt()/1000,1)+' (quedan unos '+span(duration(P,startAt(),usual))+')';preview();
 }
 function home(){
  screen='setup';$('done').hidden=true;$('setup').style.display='contents';
  const s=store.get('salida',null);if(s&&Date.now()-(s.s?.at(-1)?.[0]||0)*1000>3*3600e3)settle();
  const l=options().map(x=>x[0]),last=store.get('ruta',null);
- showSaved();take(l.includes('pausa')?'pausa':l.includes(last)?last:'nueva');buttons();
+ showSaved();estimate();take(l.includes('pausa')?'pausa':l.includes(last)?last:'nueva');buttons();
 }
 function begin(d){
  if(!demo&&!settle()){tmsg('No cabe otra sesión en este aparato. Guarda el archivo de alguna sesión y bórrala.',true);return}
@@ -306,24 +321,36 @@ $('pause').onclick=()=>{setRunning(!running);note(running?'':'En pausa. El rodil
 $('end').onclick=()=>{if(running){setRunning(false);note('En pausa. Puedes seguir, o guardar la sesión y continuar la ruta otro día.')}else finish(false)};
 $('back').onclick=()=>{home();scrollTo(0,0)};$('share').onclick=()=>keep(out,x=>$('dmsg').textContent=x);$('down').onclick=()=>keep(out,x=>$('dmsg').textContent=x,true);$('less').onclick=()=>setHard(hard-10);$('more').onclick=()=>setHard(hard+10);
 $('zoom').onclick=()=>{near=!near;$('zoom').textContent=near?'Ver todo':'Acercar';if(ride)view($('map1'),ride.d,near)};
-$('km').oninput=preview;addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
+$('km').oninput=preview;$('kg').onchange=()=>{weigh();store.set('peso',rider);estimate();take(pick)};addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else if(running)awake()});
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
-Ble.log('Versión 12');
+Ble.log('Versión 13');
+// Potencia de las últimas sesiones de más de 5 minutos; si no hay, 100 W
+function estimate(){
+ const l=sessions().filter(s=>s.t>300).slice(0,5),t=l.reduce((a,s)=>a+s.t,0),k=l.reduce((a,s)=>a+(s.kcal??store.get('sesion-'+s.at,{}).kcal??0),0);
+ usual=t?Math.max(30,Math.round(k*4184*.24/t)):100;
+ $('basis').textContent=`Tiempo aproximado, calculado con tu peso y ${usual} W`+(t?', la media de tus últimas sesiones.':'. Se ajustará con tus sesiones.');
+ const groups=['Cortas y suaves','Medias, con cuestas','De montaña'];
+ $('route').replaceChildren(...groups.map(g=>{const o=document.createElement('optgroup');o.label=g;
+  o.append(...ROUTES.filter(r=>r.tipo===g).map(r=>{const e=r.puntos.at(-1)[0];return new Option(`${r.nombre} · ${nf(e/1000,1)} km · ${Math.round(climb(0,e,r.puntos))} m · ${span(duration(r.puntos,0,usual))}`,r.id)}));return o}));
+ if(R)facts();
+}
+function facts(){
+ const net=P.at(-1)[3]-P[0][3];$('route').value=R.id;
+ $('facts').textContent=`${nf(total/1000,1)} km · ${Math.round(climb(0,total))} m de subida · `+(net/total>.02?nf(net/total*100,1)+' % de media':climb(0,total)/total<.002?'casi llana':'suave')+` · unos ${span(duration(P,0,usual))}`;
+}
 function choose(id){
  R=ROUTES.find(r=>r.id===id)||ROUTES[0];P=R.puntos;total=P.at(-1)[0];
- const up=climb(0,total),net=P.at(-1)[3]-P[0][3];
- $('route').value=R.id;$('name').textContent=R.nombre;
- $('facts').textContent=`${nf(total/1000,1)} km · ${Math.round(up)} m de subida · `+(net/total>.02?nf(net/total*100,1)+' % de media':'casi llana');
+ facts();$('name').textContent=R.nombre;
  $('from').textContent=`${R.desde}, ${Math.round(P[0][3])} m`;$('to').textContent=`${R.hasta}, ${Math.round(P.at(-1)[3])} m`;
  $('km').max=Math.floor(total/500-1)/2;$('km').value=0;
  for(const i of[0,1]){drawProfile($('prof'+i));drawMap($('map'+i))}
 }
-const json=f=>fetch('rutas/'+f+'.json?v=10').then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
+const json=f=>fetch('rutas/'+f+'.json?v=13').then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
 json('rutas').then(ids=>Promise.all(ids.map(json))).then(l=>{
- ROUTES=l;$('route').replaceChildren(...l.map(r=>new Option(r.nombre,r.id)));
+ ROUTES=l;weigh();estimate();
  choose(store.get('ruta',null));home();setInterval(step,250);
 }).catch(e=>{$('facts').textContent='No se han podido cargar las rutas. Recarga la página. ['+e.message+']'});
 }
