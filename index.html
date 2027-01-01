@@ -19,7 +19,7 @@ button:disabled{opacity:.45}button.main{background:var(--sun);color:#231700}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>button{flex:1 1 130px}
 input[type=number]{font:inherit;width:96px;min-height:48px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:6px 10px}
-select{font:inherit;font-weight:600;flex:1;min-height:48px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:6px 10px}
+select{font:inherit;font-weight:600;flex:1 1 260px;min-height:48px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:6px 10px}
 input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 .map{position:relative;border-radius:14px;overflow:hidden;height:30vh;min-height:190px;background:#205c76}
 .map svg{width:100%;height:100%;display:block}
@@ -44,8 +44,8 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <body>
 <main>
 <div id="setup" style="display:contents">
- <header><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p></header>
- <div class="card row"><label for="route">Ruta</label><select id="route"></select></div>
+ <header><p class="soft">Rodillo Mallorca · versión 11</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p></header>
+ <div class="card"><label for="route">Cambiar de ruta</label><div class="row" style="margin-top:6px"><select id="route"></select><button id="tosaved">Sesiones y Garmin</button></div></div>
  <div class="map"><svg id="map0" role="img" aria-label="Mapa de la ruta"></svg><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
  <div class="card"><div class="prof"><svg id="prof0" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Perfil de la ruta"></svg><i id="mark0" style="left:0"></i></div>
   <div class="ends soft"><span id="from"></span><span id="to"></span></div>
@@ -60,7 +60,8 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
   <div class="row" style="margin-top:8px"><button id="hconn">Conectar reloj</button><button id="hall">Buscar todos</button></div></div>
  <button class="main" id="go" disabled>Empezar</button>
  <button id="resume" hidden></button>
- <div class="card" id="saved" hidden><h2>Sesiones guardadas</h2><p class="soft">Están solo en este aparato. Guarda el archivo para no perderlas.</p><div id="list"></div><p class="soft" id="smsg" role="status"></p></div>
+ <div class="card" id="saved"><h2>Sesiones y Garmin</h2><p class="soft" id="none">Aún no hay ninguna sesión guardada en este aparato. Aparecerá aquí cuando pulses «Terminar» al acabar una salida con el rodillo, con el botón «Guardar para Garmin».</p><div id="list"></div><p class="soft" id="smsg" role="status"></p>
+  <p class="soft">Las sesiones están solo en este aparato. Para pasarlas a Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari.</p></div>
  <p class="soft" id="bt" hidden>Este navegador no puede usar el Bluetooth. En iPhone o iPad, abre esta página con <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>; en ordenador o Android, con Chrome.</p>
 </div>
 
@@ -83,11 +84,11 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0"></div>
  <p class="soft">Calorías estimadas con tu potencia. No coincidirán exactamente con las del reloj.</p>
  <h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
- <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar archivo</button><button id="down">Descargar</button></div>
+ <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar para Garmin</button><button id="down">Descargar</button></div>
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari. Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 10. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 11. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=10"></script>
 <script src="fit.js?v=9"></script>
@@ -219,12 +220,12 @@ async function keep(s,say,direct){
   Ble.log('Archivo, '+e.name+': '+e.message);say('No se ha podido guardar el archivo. ['+e.name+': '+e.message+']'+(direct?'':' Prueba con «Descargar».'))}
 }
 function showSaved(){
- const l=sessions();$('saved').hidden=!l.length;$('smsg').textContent='';
+ const l=sessions();$('none').hidden=!!l.length;$('smsg').textContent='';
  $('list').replaceChildren(...l.map(m=>{const r=document.createElement('div'),t=document.createElement('span');
   const button=(text,act)=>{const b=document.createElement('button');b.textContent=text;b.onclick=()=>act(b);return b};
   const give=direct=>{const s=store.get('sesion-'+m.at,null),say=x=>$('smsg').textContent=x;s?keep(s,say,direct):say('No se encuentran los datos de esa sesión.')};
   r.className='row';r.style.padding='8px 0';t.style.flex='1 1 100%';t.textContent=`${m.nombre||'Sa Calobra'} · ${new Date(m.at*1000).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${nf(m.km,1)} km · ${clock(m.t)}`;
-  r.append(t,button('Guardar archivo',()=>give(false)),button('Descargar',()=>give(true)),button('Borrar',b=>{
+  r.append(t,button('Guardar para Garmin',()=>give(false)),button('Descargar',()=>give(true)),button('Borrar',b=>{
    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar para siempre?';return}
    store.del('sesion-'+m.at);store.set('sesiones',sessions().filter(x=>x.at!==m.at));showSaved()}));return r}));
 }
@@ -258,6 +259,7 @@ const watchConnect=async all=>{
 $('hconn').onclick=()=>watchConnect(false);$('hall').onclick=()=>watchConnect(true);
 $('go').onclick=()=>open({ruta:R.id,d:start0(),from:start0(),v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
 $('resume').onclick=()=>{const s=store.get('salida',null);choose(s.ruta||'sa-calobra');open({...s,v:0,demo})};
+$('tosaved').onclick=()=>$('saved').scrollIntoView({behavior:'smooth'});
 $('route').onchange=()=>{choose($('route').value);store.set('ruta',R.id);preview()};
 $('pause').onclick=()=>{setRunning(!running);note(running?'':'En pausa. El rodillo se ha aflojado.')};
 $('end').onclick=()=>{if(running){setRunning(false);note('En pausa. Pulsa Terminar otra vez para acabar, o Seguir.')}else finish(false)};
@@ -268,7 +270,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
-Ble.log('Versión 10');
+Ble.log('Versión 11');
 function choose(id){
  R=ROUTES.find(r=>r.id===id)||ROUTES[0];P=R.puntos;total=P.at(-1)[0];
  const up=climb(0,total),net=P.at(-1)[3]-P[0][3];
