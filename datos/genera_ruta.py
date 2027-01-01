@@ -81,11 +81,12 @@ def main(src, dem, out):
     x0, y1 = np.floor(p[:, 0].min() - pad), np.ceil(p[:, 1].max() + pad)
     w, h = [int(np.ceil((v + pad) / 4) * 4) for v in (p[:, 0].max() - x0, y1 - p[:, 1].min())]
     relief(ds, x0, y1, w, h, out.replace('.json', '.jpg'))
-    # Cada punto: distancia (m), x e y en el mapa (m desde la esquina superior izquierda), altitud (m).
+    # Cada punto: distancia (m), x e y en el mapa (m desde la esquina superior izquierda), altitud (m), latitud, longitud.
+    lon, lat = to_deg.transform(p[i, 0], p[i, 1])
     json.dump({'id': 'sa-calobra', 'nombre': 'Sa Calobra', 'desde': 'Puerto de sa Calobra', 'hasta': 'Coll dels Reis',
                'mapa': {'imagen': 'sa-calobra.jpg', 'ancho': w, 'alto': h},
-               'puntos': [[int(round(a)), round(x - x0, 1), round(y1 - y, 1), round(v, 1)]
-                          for a, (x, y), v in zip(s[i], p[i], e[i])]},
+               'puntos': [[int(round(a)), round(x - x0, 1), round(y1 - y, 1), round(v, 1), round(la, 6), round(lo, 6)]
+                          for a, (x, y), v, la, lo in zip(s[i], p[i], e[i], lat, lon)]},
               open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 
 main(*sys.argv[1:])

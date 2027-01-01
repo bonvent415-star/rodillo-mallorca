@@ -58,6 +58,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
   <div class="row" style="margin-top:8px"><button id="hconn">Conectar reloj</button><button id="hall">Buscar todos</button></div></div>
  <button class="main" id="go" disabled>Empezar</button>
  <button id="resume" hidden></button>
+ <div class="card" id="saved" hidden><h2>Sesiones guardadas</h2><p class="soft">Están solo en este aparato. Guarda el archivo para no perderlas.</p><div id="list"></div><p class="soft" id="smsg" role="status"></p></div>
  <p class="soft" id="bt" hidden>Este navegador no puede usar el Bluetooth. En iPhone o iPad, abre esta página con <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>; en ordenador o Android, con Chrome.</p>
 </div>
 
@@ -79,15 +80,20 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <div id="done" hidden class="card">
  <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0"></div>
  <p class="soft">Calorías estimadas con tu potencia. No coincidirán exactamente con las del reloj.</p>
- <button class="main" id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
+ <h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
+ <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar archivo</button><button id="down">Descargar</button></div>
+ <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari. Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p>
+ <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 8. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 9. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=7"></script>
+<script src="fit.js?v=9"></script>
 <script>
 {
 const $=id=>document.getElementById(id), nf=(n,d=0)=>n.toFixed(d).replace('.',',').replace('-','−');
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('rodillo-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('rodillo-'+k,JSON.stringify(v))}catch(e){}}};
+let full=false;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('rodillo-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('rodillo-'+k,JSON.stringify(v));return true}catch(e){if(!full)Ble.log('No se puede guardar: '+e.name);full=true;return false}},del(k){try{localStorage.removeItem('rodillo-'+k)}catch(e){}}};
 const clock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const color=g=>g<3?'var(--g1)':g<6?'var(--g2)':g<9?'var(--g3)':'var(--g4)';
 const LIMIT=15, BIKE=12; // tope de pendiente que se envía (%), peso de la bici (kg)
@@ -97,7 +103,7 @@ let live={power:0,cadence:0,at:0},pulse={bpm:0,at:0},lastSave=0,lock=null,demo=f
 
 // ---- Ruta ----
 function locate(d){let a=0,b=P.length-1;while(b-a>1){const m=(a+b)>>1;P[m][0]<=d?a=m:b=m}
- const f=Math.max(0,Math.min(1,(d-P[a][0])/(P[b][0]-P[a][0])));return [1,2,3].map(i=>P[a][i]+(P[b][i]-P[a][i])*f)}
+ const f=Math.max(0,Math.min(1,(d-P[a][0])/(P[b][0]-P[a][0])));return [1,2,3,4,5].map(i=>P[a][i]+(P[b][i]-P[a][i])*f)}
 const height=d=>locate(Math.max(0,Math.min(total,d)))[2];
 function gradeAt(d){const a=Math.max(0,d-10),b=Math.min(total,d+30);return (height(b)-height(a))/(b-a)*100}
 function drawProfile(svg){
@@ -151,10 +157,10 @@ async function awake(){
  return true;
 }
 function setRunning(on){running=on;$('pause').textContent=on?'Pausa':'Seguir';if(!on){ride&&(ride.v=0);trainer.setGrade(0,false);save()}else awake()}
-function save(){if(ride&&!ride.demo)store.set('salida',ride);lastSave=Date.now()}
+function save(){if(ride&&!ride.demo&&!store.set('salida',ride))note('Este aparato no deja guardar más. No cierres la página hasta terminar y guardar el archivo.',true);lastSave=Date.now()}
 async function open(r){
  const kg=parseFloat($('kg').value.replace(',','.'));rider=kg>=30&&kg<=200?kg:75;$('kg').value=rider;store.set('peso',rider);
- ride=r;screen='ride';$('setup').style.display='none';$('ride').hidden=false;scrollTo(0,0);note('');setHard(hard);
+ r.s??=[];ride=r;screen='ride';$('setup').style.display='none';$('ride').hidden=false;scrollTo(0,0);note('');setHard(hard);
  setRunning(true);last=Date.now();paint();
  if(!await awake())note('Para que la pantalla no se apague, pon el bloqueo automático del iPhone en «Nunca» (Ajustes, Pantalla y brillo).');
 }
@@ -169,11 +175,13 @@ function step(){
   // Avance real según potencia, peso y pendiente; no depende de la marcha que lleves.
   for(let i=0;i<5;i++){const push=power*.97/Math.max(ride.v,1.2),drag=m*9.81*(Math.sin(a)+.005*Math.cos(a))+.21*ride.v**2;
    ride.v=Math.max(0,ride.v+(push-drag)/m*dt/5);ride.d+=ride.v*dt/5}
-  if(power>0||ride.v>.3){ride.t+=dt;ride.work+=power*dt;if(beat){ride.beats+=beat*dt;ride.bt+=dt}}
+  if(power>0||ride.v>.3){ride.t+=dt;ride.work+=power*dt;if(beat){ride.beats+=beat*dt;ride.bt+=dt}
+   // Un registro por segundo: hora, metros, velocidad, potencia, cadencia y pulso.
+   const sec=Math.floor(now/1000);if(sec!==ride.s.at(-1)?.[0])ride.s.push([sec,Math.round(ride.d*10)/10,Math.round(ride.v*100)/100,power,fresh?Math.round(live.cadence):0,beat])}
   ride.top=Math.max(ride.top,power);
   trainer.setGrade(Math.max(-5,Math.min(LIMIT,gradeAt(ride.d)*hard/100)));
   if(ride.d>=total){ride.d=total;finish(true);return}
-  if(now-lastSave>5000)save();
+  if(now-lastSave>10000)save();
  }
  paint(fresh,beat);
 }
@@ -187,8 +195,44 @@ function paint(fresh=false,beat=0){
  $('v').textContent=nf(ride.v*3.6,1);$('t').textContent=clock(ride.t);$('k').textContent=Math.round(kcal());
  $('mark1').style.left=ride.d/total*100+'%';view($('map1'),ride.d,near);
 }
+// ---- Archivo de la sesión ----
+let out=null; // sesión que se está viendo al terminar
+const sessions=()=>store.get('sesiones',[]);
+function fileOf(s){
+ const pts=s.s.map(([t,d,v,w,c,h])=>{const [,,alt,lat,lon]=locate(d);return{t,d:Math.max(0,d-s.from),v,w,c,h,alt,lat,lon}});
+ const bytes=Fit.encode({pts,timer:s.t,kcal:s.kcal,ascent:s.up}),w=new Date(s.s[0][0]*1000),z=n=>String(n).padStart(2,'0');
+ return new File([bytes],`${s.demo?'prueba-':''}sa-calobra-${w.getFullYear()}-${z(w.getMonth()+1)}-${z(w.getDate())}-${z(w.getHours())}${z(w.getMinutes())}.fit`,{type:'application/octet-stream'});
+}
+function download(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function keep(s,say,direct){
+ try{
+  const f=fileOf(s);
+  if(!direct&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});say('Archivo entregado: '+f.name);return}
+  download(f);say('Descarga pedida: '+f.name+'. Si no aparece nada, este navegador no deja descargar: haz una captura y dímelo.');
+ }catch(e){if(e.name==='AbortError'){say('No se ha guardado el archivo: has cerrado la ventana.');return}
+  Ble.log('Archivo, '+e.name+': '+e.message);say('No se ha podido guardar el archivo. ['+e.name+': '+e.message+']'+(direct?'':' Prueba con «Descargar».'))}
+}
+function showSaved(){
+ const l=sessions();$('saved').hidden=!l.length;$('smsg').textContent='';
+ $('list').replaceChildren(...l.map(m=>{const r=document.createElement('div'),t=document.createElement('span');
+  const button=(text,act)=>{const b=document.createElement('button');b.textContent=text;b.onclick=()=>act(b);return b};
+  const give=direct=>{const s=store.get('sesion-'+m.at,null),say=x=>$('smsg').textContent=x;s?keep(s,say,direct):say('No se encuentran los datos de esa sesión.')};
+  r.className='row';r.style.padding='8px 0';t.style.flex='1 1 100%';t.textContent=`${new Date(m.at*1000).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${nf(m.km,1)} km · ${clock(m.t)}`;
+  r.append(t,button('Guardar archivo',()=>give(false)),button('Descargar',()=>give(true)),button('Borrar',b=>{
+   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar para siempre?';return}
+   store.del('sesion-'+m.at);store.set('sesiones',sessions().filter(x=>x.at!==m.at));showSaved()}));return r}));
+}
+function archive(){
+ out={s:ride.s,from:ride.from,t:ride.t,kcal:Math.round(kcal()),up:Math.round(height(ride.d)-height(ride.from)),demo:ride.demo};
+ const some=out.s.length>=10,say=t=>$('dmsg').textContent=t;$('share').disabled=$('down').disabled=!some;
+ if(!some){say('La sesión es demasiado corta para guardarla.');return true}
+ if(ride.demo){say('Sesión simulada: no se archiva, pero puedes probar a guardar el archivo.');return true}
+ const at=out.s[0][0],ok=store.set('sesion-'+at,out)&&store.set('sesiones',[{at,km:(ride.d-ride.from)/1000,t:ride.t},...sessions().filter(x=>x.at!==at)]);
+ say(ok?'Guardada en este aparato. Guarda también el archivo, por seguridad.':'No cabe en este aparato. Guarda el archivo ahora, antes de salir de esta pantalla.');
+ return ok;
+}
 function finish(top){
- running=false;trainer.setGrade(0,false);screen='done';store.set('salida',null);
+ running=false;trainer.setGrade(0,false);screen='done';if(archive())store.del('salida');
  $('ride').hidden=true;$('done').hidden=false;$('dt').textContent=top?'¡Arriba! Coll dels Reis':'Salida terminada';
  const km=(ride.d-ride.from)/1000,cells=[['Distancia, km',nf(km,2)],['Tiempo',clock(ride.t)],['Subida, m',Math.round(height(ride.d)-height(ride.from))],
   ['Potencia media, W',ride.t?Math.round(ride.work/ride.t):0],['Pulso medio',ride.bt?Math.round(ride.beats/ride.bt):'—'],['Kcal',Math.round(kcal())]];
@@ -196,7 +240,7 @@ function finish(top){
  try{lock?.release()}catch(e){}ride=null;
 }
 function home(){screen='setup';$('done').hidden=true;$('setup').style.display='contents';const s=store.get('salida',null);
- $('resume').hidden=!s||!(s.d<total);if(s)$('resume').textContent='Seguir donde lo dejé (km '+nf(s.d/1000,1)+')';preview();buttons()}
+ showSaved();$('resume').hidden=!s||!(s.d<total);if(s)$('resume').textContent='Seguir donde lo dejé (km '+nf(s.d/1000,1)+')';preview();buttons()}
 
 $('tconn').onclick=()=>connect(false);$('tall').onclick=()=>connect(true);$('again').onclick=()=>connect(false);
 $('tdemo').onclick=async()=>{demo=true;await trainer.demo();tmsg('Rodillo simulado: pedalea solo. No es tu Drivo.');buttons()};
@@ -206,19 +250,19 @@ const watchConnect=async all=>{
  try{const n=await watch.connect(all);if(n){watchOn=true;$('hmsg').textContent='Reloj conectado: '+n;$('hconn').textContent='Desconectar reloj'}}catch(e){$('hmsg').textContent=e.message}
  $('hall').hidden=watchOn};
 $('hconn').onclick=()=>watchConnect(false);$('hall').onclick=()=>watchConnect(true);
-$('go').onclick=()=>open({d:start0(),from:start0(),v:0,t:0,work:0,beats:0,bt:0,top:0,demo});
+$('go').onclick=()=>open({d:start0(),from:start0(),v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
 $('resume').onclick=()=>open({...store.get('salida',null),v:0,demo});
 $('pause').onclick=()=>{setRunning(!running);note(running?'':'En pausa. El rodillo se ha aflojado.')};
 $('end').onclick=()=>{if(running){setRunning(false);note('En pausa. Pulsa Terminar otra vez para acabar, o Seguir.')}else finish(false)};
-$('back').onclick=home;$('less').onclick=()=>setHard(hard-10);$('more').onclick=()=>setHard(hard+10);
+$('back').onclick=home;$('share').onclick=()=>keep(out,x=>$('dmsg').textContent=x);$('down').onclick=()=>keep(out,x=>$('dmsg').textContent=x,true);$('less').onclick=()=>setHard(hard-10);$('more').onclick=()=>setHard(hard+10);
 $('zoom').onclick=()=>{near=!near;$('zoom').textContent=near?'Ver todo':'Acercar';if(ride)view($('map1'),ride.d,near)};
 $('km').oninput=preview;addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else if(running)awake()});
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
-Ble.log('Versión 8');
-fetch('rutas/sa-calobra.json?v=6').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(r=>{
+Ble.log('Versión 9');
+fetch('rutas/sa-calobra.json?v=9').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(r=>{
  R=r;P=r.puntos;total=P.at(-1)[0];
  $('facts').textContent=`${nf(total/1000,1)} km · ${Math.round(P.at(-1)[3]-P[0][3])} m de subida · ${nf((P.at(-1)[3]-P[0][3])/total*100,1)} % de media`;
  $('from').textContent=`${r.desde}, ${Math.round(P[0][3])} m`;$('to').textContent=`${r.hasta}, ${Math.round(P.at(-1)[3])} m`;
