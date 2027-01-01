@@ -41,7 +41,8 @@ const Ble = (() => {
   function simCommand(grade) {
     const b = new DataView(new ArrayBuffer(7));
     b.setUint8(0, 0x11); b.setInt16(1, 0, true); b.setInt16(3, Math.round(grade * 100), true);
-    b.setUint8(5, grade < 0 ? 0 : 40); b.setUint8(6, grade < 0 ? 0 : 51); // al bajar, lo más suelto posible
+    const k = Math.max(0, Math.min(1, 1 + grade)); // al bajar se suelta poco a poco; desde -1 %, lo más suelto posible
+    b.setUint8(5, Math.round(40 * k)); b.setUint8(6, Math.round(51 * k));
     return new Uint8Array(b.buffer);
   }
 
