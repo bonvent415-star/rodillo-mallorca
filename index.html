@@ -45,7 +45,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <body>
 <main>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 15</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 16</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="choice" hidden><h2>¿Qué quieres hacer?</h2><div id="picks" role="group" aria-label="Qué quieres hacer"></div></div>
  <div class="card row"><div id="newroute" style="flex:1 1 260px"><label for="route">Elige la ruta</label><select id="route" style="width:100%;margin-top:6px"></select></div><button id="tosaved" style="align-self:end">Sesiones y Garmin</button></div>
  <div class="map"><svg id="map0" role="img" aria-label="Mapa de la ruta"></svg><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
@@ -78,7 +78,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
   <div class="row" style="margin-top:10px"><button class="main" id="yes">No es mi caso, empezar</button><button id="no">Mejor uno suave</button></div></div>
  <button class="main" id="go" disabled>Empezar</button>
  <div class="card" id="saved"><h2>Sesiones y Garmin</h2><p class="soft" id="none">Aún no hay ninguna sesión guardada en este aparato. Aparecerá aquí cuando termines una salida con el rodillo, aunque no acabes la ruta, con el botón «Guardar para Garmin».</p><div id="list"></div><p class="soft" id="smsg" role="status"></p>
-  <p class="soft">Las sesiones están solo en este aparato. Para pasarlas a Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari.</p></div>
+  <p class="soft">Las sesiones están solo en este aparato. Para pasarlas a Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a>, mejor desde un ordenador con Chrome o Edge. Si da «error al cargar», prueba con «Archivo TCX», que lleva la misma sesión en otro formato. Desde el iPad, con algunas versiones, el archivo puede llegar vacío.</p></div>
  <p class="soft" id="bt" hidden>Este navegador no puede usar el Bluetooth. En iPhone o iPad, abre esta página con <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>; en ordenador o Android, con Chrome.</p>
 </div>
 
@@ -102,14 +102,14 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0"></div>
  <p class="soft">Calorías estimadas con tu potencia. No coincidirán exactamente con las del reloj.</p>
  <p id="later" style="margin-top:10px"></p><h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
- <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar para Garmin</button><button id="down">Descargar</button></div>
- <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a> con Safari. Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p>
+ <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar para Garmin</button><button id="down">Descargar</button><button id="tcx">Archivo TCX</button></div>
+ <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos y súbelo en <a href="https://connect.garmin.com/modern/import-data">la web de Garmin Connect</a>. Si da «error al cargar», prueba con «Archivo TCX», que lleva la misma sesión en otro formato, o súbelo desde un ordenador con Chrome: con algunas versiones del iPad el archivo puede llegar vacío.</p>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 15. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 16. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=10"></script>
-<script src="fit.js?v=9"></script>
+<script src="fit.js?v=16"></script>
 <script src="entreno.js?v=15"></script>
 <script>
 {
@@ -304,16 +304,16 @@ function paintRoute(){
 // ---- Archivo de la sesión ----
 let out=null; // sesión que se está viendo al terminar
 const sessions=()=>store.get('sesiones',[]);
-function fileOf(s){
+function fileOf(s,tcx){
  const route=ROUTES.find(r=>r.id===(s.ruta||'sa-calobra'));
  const pts=s.s.map(([t,d,v,w,c,h])=>{const [,,alt,lat,lon]=locate(d,route.puntos);return{t,d:Math.max(0,d-s.from),v,w,c,h,alt,lat,lon}});
- const bytes=Fit.encode({pts,timer:s.t,kcal:s.kcal,ascent:s.up}),w=new Date(s.s[0][0]*1000),z=n=>String(n).padStart(2,'0');
- return new File([bytes],`${s.demo?'prueba-':''}${route.id}-${w.getFullYear()}-${z(w.getMonth()+1)}-${z(w.getDate())}-${z(w.getHours())}${z(w.getMinutes())}.fit`,{type:'application/octet-stream'});
+ const bytes=Fit[tcx?'tcx':'encode']({pts,timer:s.t,kcal:s.kcal,ascent:s.up}),w=new Date(s.s[0][0]*1000),z=n=>String(n).padStart(2,'0');
+ return new File([bytes],`${s.demo?'prueba-':''}${route.id}-${w.getFullYear()}-${z(w.getMonth()+1)}-${z(w.getDate())}-${z(w.getHours())}${z(w.getMinutes())}.${tcx?'tcx':'fit'}`,{type:'application/octet-stream'});
 }
 function download(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-async function keep(s,say,direct){
+async function keep(s,say,direct,tcx){
  try{
-  const f=fileOf(s);
+  const f=fileOf(s,tcx);
   if(!direct&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});say('Archivo entregado: '+f.name);return}
   download(f);say('Descarga pedida: '+f.name+'. Si no aparece nada, este navegador no deja descargar: haz una captura y dímelo.');
  }catch(e){if(e.name==='AbortError'){say('No se ha guardado el archivo: has cerrado la ventana.');return}
@@ -323,9 +323,9 @@ function showSaved(){
  const l=sessions();$('none').hidden=!!l.length;$('smsg').textContent='';
  $('list').replaceChildren(...l.map(m=>{const r=document.createElement('div'),t=document.createElement('span');
   const button=(text,act)=>{const b=document.createElement('button');b.textContent=text;b.onclick=()=>act(b);return b};
-  const give=direct=>{const s=store.get('sesion-'+m.at,null),say=x=>$('smsg').textContent=x;s?keep(s,say,direct):say('No se encuentran los datos de esa sesión.')};
+  const give=(direct,tcx)=>{const s=store.get('sesion-'+m.at,null),say=x=>$('smsg').textContent=x;s?keep(s,say,direct,tcx):say('No se encuentran los datos de esa sesión.')};
   r.className='row';r.style.padding='8px 0';t.style.flex='1 1 100%';t.textContent=`${m.nombre||'Sa Calobra'} · ${new Date(m.at*1000).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${nf(m.km,1)} km · ${clock(m.t)}`;
-  r.append(t,button('Guardar para Garmin',()=>give(false)),button('Descargar',()=>give(true)),button('Borrar',b=>{
+  r.append(t,button('Guardar para Garmin',()=>give(false)),button('Descargar',()=>give(true)),button('Archivo TCX',()=>give(false,true)),button('Borrar',b=>{
    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar para siempre?';return}
    store.del('sesion-'+m.at);store.set('sesiones',sessions().filter(x=>x.at!==m.at));showSaved()}));return r}));
 }
@@ -411,7 +411,7 @@ $('route').onchange=()=>{choose($('route').value);store.set('ruta',R.id);preview
 const REST=()=>ride.plan?'Puedes seguir, o guardar lo que llevas.':'Puedes seguir, o guardar la sesión y continuar la ruta otro día.';
 $('pause').onclick=()=>{setRunning(!running);note(running?'':'En pausa. El rodillo se ha aflojado. '+REST())};
 $('end').onclick=()=>{if(running){setRunning(false);note('En pausa. '+REST())}else finish(false)};
-$('back').onclick=()=>{home();scrollTo(0,0)};$('share').onclick=()=>keep(out,x=>$('dmsg').textContent=x);$('down').onclick=()=>keep(out,x=>$('dmsg').textContent=x,true);$('less').onclick=()=>adjust(-1);$('more').onclick=()=>adjust(1);
+$('back').onclick=()=>{home();scrollTo(0,0)};$('share').onclick=()=>keep(out,x=>$('dmsg').textContent=x);$('down').onclick=()=>keep(out,x=>$('dmsg').textContent=x,true);$('tcx').onclick=()=>keep(out,x=>$('dmsg').textContent=x,false,true);$('less').onclick=()=>adjust(-1);$('more').onclick=()=>adjust(1);
 $('zoom').onclick=()=>{near=!near;$('zoom').textContent=near?'Ver todo':'Acercar';if(ride)view($('map1'),ride.d,near)};
 $('km').oninput=preview;
 $('byhr').onchange=()=>{plan.by=$('byhr').checked;store.set('porpulso',plan.by);showPlan()};
@@ -422,7 +422,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
-Ble.log('Versión 15');
+Ble.log('Versión 16');
 // Potencia de las últimas sesiones de más de 5 minutos; si no hay, 100 W
 function estimate(){
  const l=sessions().filter(s=>s.t>300&&!s.suave).slice(0,5),t=l.reduce((a,s)=>a+s.t,0),k=l.reduce((a,s)=>a+(s.kcal??store.get('sesion-'+s.at,{}).kcal??0),0);

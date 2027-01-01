@@ -1,4 +1,4 @@
-// Crea un archivo de actividad FIT (ciclismo virtual) para Garmin Connect y otros servicios.
+// Crea el archivo de una sesión para Garmin Connect y otros servicios, en dos formatos: FIT (ciclismo virtual) y TCX.
 // Formato: cabecera, mensajes con su definición y suma CRC-16. Se comprueba con el SDK oficial de Garmin.
 const Fit = (() => {
   const EPOCH = 631065600; // 31-12-1989, origen de tiempos de FIT
@@ -28,6 +28,7 @@ const Fit = (() => {
     const power = pts.reduce((s, p) => s + p.w, 0) / pts.length, dist = z.d * 100, speed = z.d / (active / 1000) * 1000;
 
     message(0, 0, [[0, 'enum', 4], [1, 'u16', 255], [2, 'u16', 1], [3, 'u32z', a.t], [4, 'u32', ts(a.t)]]);
+    message(6, 23, [[253, 'u32', ts(a.t)], [0, 'u8', 0], [2, 'u16', 255], [4, 'u16', 1], [3, 'u32z', a.t], [5, 'u16', 100], [25, 'enum', 5]]);
     message(1, 21, [[253, 'u32', ts(a.t)], [0, 'enum', 0], [1, 'enum', 0]]);
     let prev = a.t;
     for (const p of pts) {
@@ -56,5 +57,21 @@ const Fit = (() => {
     const sum = crc(all.subarray(0, 14 + out.length)); all[14 + out.length] = sum & 255; all[15 + out.length] = sum >> 8;
     return all;
   }
-  return { encode };
+  // Mismos datos en TCX, un formato de texto
+  function tcx({ pts, timer, kcal }) {
+    const iso = t => new Date(t * 1000).toISOString(), a = pts[0], z = pts.at(-1), beats = pts.map(p => p.h).filter(Boolean);
+    const mean = beats.length && Math.round(beats.reduce((x, y) => x + y) / beats.length);
+    const bpm = (tag, v) => v ? `<${tag}><Value>${v}</Value></${tag}>` : '';
+    // Cada pausa de más de 5 segundos empieza un trazado nuevo
+    const tracks = []; let prev = -1e9;
+    for (const p of pts) { if (p.t - prev > 5) tracks.push([]); tracks.at(-1).push(p); prev = p.t; }
+    const point = p => `<Trackpoint><Time>${iso(p.t)}</Time><Position><LatitudeDegrees>${p.lat.toFixed(6)}</LatitudeDegrees><LongitudeDegrees>${p.lon.toFixed(6)}</LongitudeDegrees></Position>`
+      + `<AltitudeMeters>${p.alt.toFixed(1)}</AltitudeMeters><DistanceMeters>${p.d.toFixed(1)}</DistanceMeters>${bpm('HeartRateBpm', p.h)}<Cadence>${Math.min(254, Math.round(p.c))}</Cadence>`
+      + `<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>${p.v.toFixed(2)}</Speed><Watts>${Math.round(p.w)}</Watts></TPX></Extensions></Trackpoint>`;
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd">\n'
+      + `<Activities><Activity Sport="Biking"><Id>${iso(a.t)}</Id><Lap StartTime="${iso(a.t)}"><TotalTimeSeconds>${Math.min(z.t + 1 - a.t, timer).toFixed(1)}</TotalTimeSeconds><DistanceMeters>${z.d.toFixed(1)}</DistanceMeters>`
+      + `<MaximumSpeed>${pts.reduce((m, p) => Math.max(m, p.v), 0).toFixed(2)}</MaximumSpeed><Calories>${Math.round(kcal)}</Calories>${bpm('AverageHeartRateBpm', mean)}${bpm('MaximumHeartRateBpm', beats.length && beats.reduce((x, y) => Math.max(x, y)))}`
+      + `<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>\n${tracks.map(t => '<Track>' + t.map(point).join('\n') + '</Track>').join('\n')}\n</Lap></Activity></Activities></TrainingCenterDatabase>\n`;
+  }
+  return { encode, tcx };
 })();
