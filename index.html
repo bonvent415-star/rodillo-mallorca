@@ -34,6 +34,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 .ends{display:flex;justify-content:space-between}
 .now{display:flex;justify-content:space-between;align-items:end;gap:10px}
 .now b{font-size:46px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.now div:last-child{text-align:right}
+.stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}.stats th{font-weight:400;font-size:14px;color:var(--soft)}.stats th:first-child{text-align:left}.stats td{font-size:21px;font-weight:600;padding-top:4px}#links button{padding:8px;font-size:15px}#links button:disabled{opacity:1;background:none;color:var(--soft)}#links .off{background:var(--sun);color:#231700}
 .data{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .data b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
 .key{display:flex;flex-wrap:wrap;gap:4px 12px}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
@@ -47,7 +48,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <body>
 <main>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 18</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 19</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="newer" hidden><p>Hay una versión nueva de la app.</p><button class="main" id="reload" style="width:100%;margin-top:8px">Actualizar</button></div>
  <div class="card" id="choice" hidden><h2>¿Qué quieres hacer?</h2><div id="picks" role="group" aria-label="Qué quieres hacer"></div>
   <h2 style="margin-top:14px">Entreno por tiempo</h2><div class="row opts" id="mins" role="group" aria-label="Entreno por tiempo, duración"></div><p class="soft" style="margin-top:6px">Toca una duración y elige después suave, medio o fuerte.</p></div>
@@ -89,6 +90,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 </div>
 
 <div id="ride" hidden>
+ <div class="wide row" id="links"><button id="again">Conectar rodillo</button><button id="hagain">Conectar reloj</button></div>
  <p id="note" class="wide" role="status" hidden></p>
  <div class="map"><img class="back" alt=""><svg id="map1" role="img" aria-label="Tu posición en el mapa"></svg><button id="zoom">Ver todo</button><small>CC BY 4.0 scne.es · © OpenStreetMap</small></div>
  <div class="side">
@@ -98,23 +100,24 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
    <div><span class="soft">Potencia, W</span><b id="w">—</b></div><div><span class="soft">Cadencia</span><b id="c">—</b></div><div><span class="soft">Pulso</span><b id="h">—</b></div>
    <div><span class="soft">Km/h</span><b id="v">0</b></div><div><span class="soft">Tiempo</span><b id="t">0:00</b></div><div><span class="soft">Kcal</span><b id="k">0</b></div>
   </div>
+  <div class="card"><table class="stats" id="stats"></table></div>
   <div class="card hard"><button id="less" aria-label="Menos dureza">−</button><div><span id="hname">Dureza</span> <b id="hv"></b><p class="soft" id="sentv">&nbsp;</p></div><button id="more" aria-label="Más dureza">+</button></div>
   <button id="easy" hidden>Más suave</button>
-  <div class="row"><button class="main" id="pause">Pausa</button><button id="again" hidden>Conectar rodillo</button><button id="end">Terminar</button></div>
+  <div class="row"><button class="main" id="pause">Pausa</button><button id="end">Terminar</button></div>
  </div>
 </div>
 
 <div id="done" hidden class="card">
- <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0"></div>
+ <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0"></div><table class="stats" id="sumstats" style="margin-bottom:12px"></table>
  <p class="soft">Calorías estimadas con tu potencia. No coincidirán exactamente con las del reloj.</p>
  <p id="later" style="margin-top:10px"></p><h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
  <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar para Garmin</button><button id="down">Descargar</button></div>
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b> Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 18. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 19. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
-<script src="ble.js?v=10"></script>
+<script src="ble.js?v=19"></script>
 <script src="fit.js?v=9"></script>
 <script src="entreno.js?v=18"></script>
 <script>
@@ -236,20 +239,39 @@ const trainer=Ble.trainer({
  data(d){live={power:d.power??0,cadence:d.cadence??0,at:Date.now()}},
  grade(g){$('sentv').textContent='En el rodillo: '+nf(g,1)+' %'},
  refused(r){$('sentv').textContent='El rodillo no acepta la pendiente (respuesta '+r+')'},
- lost(){live.at=0;if(ride&&screen==='ride'){setRunning(false);note('Se ha cortado la conexión con el rodillo. Tu avance está guardado: vuelve a conectarlo.',true)}
-  tmsg('Se ha cortado la conexión con el rodillo.',true);buttons()}
+ lost(){live.at=0;if(running){cut=true;cutV=ride.v}if(ride&&screen==='ride'){setRunning(false);note('Se ha cortado la conexión con el rodillo. Tu sesión está guardada. Intento reconectar solo; si tarda, toca «Reconectar rodillo».',true)}
+  tmsg('Se ha cortado la conexión con el rodillo. Intento reconectar.',true);buttons()},
+ back(name){shownAt=Date.now();tmsg('Conectado: '+name+'.');resume()},
+ gone(){const t='El rodillo no responde. Comprueba que está enchufado y vuelve a conectarlo.';tmsg(t,true);if(screen==='ride')note(t,true);buttons()}
 });
+let cutV=0,cut=false; // el corte llegó pedaleando: al volver la conexión, la salida sigue sola
+function resume(){buttons();if(screen!=='ride')return;if(cut&&!running){ride.v=cutV;setRunning(true);note('Rodillo conectado otra vez. Sigues donde estabas.')}else note('Rodillo conectado. Pulsa Seguir cuando quieras.');cut=false}
 const watch=Ble.watch({pulse(b){pulse={bpm:b,at:Date.now()};if(screen==='setup')$('hmsg').textContent='Reloj conectado. Pulso: '+b},
- lost(){pulse.at=0;watchOn=false;$('hall').hidden=false;$('hconn').textContent='Conectar reloj';$('hmsg').textContent='Se ha cortado la conexión con el reloj.'}});
+ lost(){pulse.at=0;watchState(false,'Se ha cortado la conexión con el reloj. Intento reconectar.')},
+ back(name){shownAt=Date.now();watchState(true,'Reloj conectado: '+name)},
+ gone(){watchState(false,'El reloj no responde. Comprueba que sigue transmitiendo el pulso y vuelve a conectarlo.')}});
+function watchState(on,t){watchOn=on;$('hconn').textContent=on?'Desconectar reloj':'Conectar reloj';$('hall').hidden=on;$('hmsg').textContent=t;links()}
 let watchOn=false;
 const tmsg=(t,bad)=>{$('tmsg').textContent=t;$('tmsg').className=bad?'bad':''};
 function note(t,bad){$('note').hidden=!t;$('note').textContent=t||'';$('note').className='wide card'+(bad?' bad':'')}
-function buttons(){const on=trainer.connected;$('go').disabled=!on||!P;$('need').hidden=on;$('tconn').textContent=on&&!demo?'Rodillo conectado':'Conectar rodillo';
- $('again').hidden=on;$('pause').hidden=!on;$('tconn').disabled=$('tall').disabled=!navigator.bluetooth||(on&&!demo)}
+// Estado de las conexiones durante la salida. Un aparato enlazado que deja de enviar datos también se puede reconectar.
+const tip=t=>screen==='ride'?t.replace('usa «Buscar todos»','toca otra vez y te los enseño todos'):t;
+let miss={t:false,h:false}; // si no se ha podido elegir, el siguiente toque enseña todos los aparatos
+function links(){
+ const now=Date.now(),tOk=trainer.connected&&(demo||now-Math.max(live.at,shownAt)<6000),hOk=watchOn&&now-Math.max(pulse.at,shownAt)<10000;
+ const put=(id,ok,off,text)=>{const b=$(id);if(b.textContent!==text)b.textContent=text;b.disabled=ok;b.className=off?'off':''};
+ put('again',tOk,!tOk,tOk?(demo?'Rodillo simulado':'✓ Rodillo conectado'):trainer.trying?'Reconectar rodillo (intentándolo…)':trainer.connected?'Rodillo sin datos: reconectar':'Reconectar rodillo');
+ put('hagain',hOk,!hOk&&(watchOn||watch.trying||hadWatch),hOk?'✓ Reloj conectado':watch.trying?'Reconectar reloj (intentándolo…)':watchOn?'Reloj sin pulso: reconectar':hadWatch?'Reconectar reloj':'Conectar reloj');
+ if(watchOn)hadWatch=true;
+}
+let hadWatch=false,shownAt=0;
+function buttons(){links();const on=trainer.connected;$('go').disabled=!on||!P;$('need').hidden=on;$('tconn').textContent=on&&!demo?'Rodillo conectado':'Conectar rodillo';
+ $('pause').hidden=!on;$('tconn').disabled=$('tall').disabled=!navigator.bluetooth||(on&&!demo)}
 async function connect(all){
  const say=screen==='ride'?note:tmsg;say('Abriendo la lista de aparatos…');
- try{const name=await trainer.connect(all);if(!name)return;demo=false;tmsg('Conectado: '+name+'.');if(screen==='ride'){note('Rodillo conectado. Pulsa Seguir cuando quieras.')}}
- catch(e){say(e.message,true)}
+ try{if(screen==='ride'&&running){cut=true;cutV=ride.v;setRunning(false)}
+  const go=trainer.connect(all);buttons();const name=await go;if(!name)return;miss.t=false;shownAt=Date.now();demo=false;tmsg('Conectado: '+name+'.');resume()}
+ catch(e){miss.t=true;say(tip(e.message),true)}
  buttons();
 }
 
@@ -263,10 +285,10 @@ function save(){if(ride&&!ride.demo&&!store.set('salida',ride))note('Este aparat
 function weigh(){const kg=parseFloat($('kg').value.replace(',','.'));rider=kg>=30&&kg<=200?kg:75}
 async function open(r){
  weigh();$('kg').value=rider;store.set('peso',rider);
- r.s??=[];r.pace??=usual;etaAt=0;ride=r;screen='ride';guided=null;shownState='';
+ r.s??=[];r.pace??=usual;etaAt=0;ride=r;statsAt=-1;screen='ride';guided=null;shownState='';
  const e=!!r.plan;$('gname').textContent=e?'Ritmo':'Pendiente';$('hname').textContent=e?'Esfuerzo':'Dureza';$('less').ariaLabel=e?'Menos esfuerzo':'Menos dureza';$('more').ariaLabel=e?'Más esfuerzo':'Más dureza';$('grade').style.fontSize=e?'30px':'';$('grade').style.whiteSpace=e?'normal':'';$('easy').hidden=!e;e?drawPlan($('prof1'),r.plan):drawProfile($('prof1'));
  $('setup').style.display='none';$('ride').hidden=false;scrollTo(0,0);note('');setHard(hard);
- setRunning(true);last=Date.now();paint();
+ setRunning(true);last=shownAt=Date.now();cut=false;links();paint();
  if(!await awake())note('Para que la pantalla no se apague, pon el bloqueo automático del iPhone en «Nunca» (Ajustes, Pantalla y brillo).');
 }
 // En el entreno, los botones cambian el objetivo; en las rutas, la dureza
@@ -279,8 +301,10 @@ let last=Date.now(),etaAt=0;
 function step(){
  const now=Date.now(),dt=Math.min(1,(now-last)/1000);last=now;
  if(!ride||screen!=='ride')return;
+ links();
+ const silent=now-live.at>3000; // el rodillo no envía nada: todo queda congelado, también la velocidad
  const fresh=now-live.at<3000,power=fresh?Math.max(0,live.power):0,beat=now-pulse.at<8000?pulse.bpm:0;
- if(running){
+ if(running&&!silent){
   const g=gradeAt(ride.d),m=rider+BIKE,a=Math.atan(g/100);
   // Avance real según potencia, peso y pendiente; no depende de la marcha que lleves.
   for(let i=0;i<5;i++){const push=Math.min(400,power*.97/Math.max(ride.v,CRAWL)),drag=m*9.81*(Math.sin(a)+.005*Math.cos(a))+.21*ride.v**2;
@@ -300,10 +324,36 @@ function step(){
  paint(fresh,beat);
 }
 const kcal=(r=ride)=>r.work/4184/.24; // 24 % de rendimiento
+// Media, máximo y mínimo de la sesión, a partir de los registros por segundo.
+// La velocidad más baja solo cuenta pedaleando y con 20 segundos seguidos de marcha, para dejar fuera arranques, paradas y cortes.
+const WARM=20;
+let tally=null;
+function stats(r){
+ const l=r.s||[];
+ if(tally?.l!==l)tally={l,n:0,go:0,last:0,vs:0,vn:0,vmax:0,vmin:null,hs:0,hn:0,hmax:0,hmin:null};
+ const a=tally;
+ for(;a.n<l.length;a.n++){
+  const [sec,,v,w,,h]=l[a.n];
+  if(sec-a.last>5||!w||v<.5||a.v-v>1.5)a.go=0;else a.go++;
+  a.last=sec;a.v=v;
+  if(v>.3){a.vs+=v;a.vn++;a.vmax=Math.max(a.vmax,v)}
+  if(a.go>WARM)a.vmin=Math.min(a.vmin??v,v);
+  if(h>=30){a.hs+=h;a.hn++;a.hmax=Math.max(a.hmax,h);a.hmin=Math.min(a.hmin??h,h)}
+ }
+ return a;
+}
+function paintStats(box,r){
+ const a=stats(r),k=v=>v==null?'—':nf(v*3.6,1),none=a.hn?0:'—';
+ box.innerHTML='<tr><th></th><th scope="col">Media</th><th scope="col">Más alta</th><th scope="col">Más baja</th></tr>'
+  +`<tr><th scope="row">Km/h</th><td>${k(a.vn?a.vs/a.vn:null)}</td><td>${k(a.vn?a.vmax:null)}</td><td>${k(a.vmin)}</td></tr>`
+  +`<tr><th scope="row">Pulso</th><td>${none||Math.round(a.hs/a.hn)}</td><td>${none||a.hmax}</td><td>${none||a.hmin}</td></tr>`;
+}
+let statsAt=0;
 function paint(fresh=false,beat=0){
  if(ride.plan)paintPlan();else paintRoute();
  $('w').textContent=fresh?live.power:'—';$('c').textContent=fresh?Math.round(live.cadence):'—';$('h').textContent=beat||'—';
- $('v').textContent=nf(ride.v*3.6,1);$('t').textContent=clock(ride.t);$('k').textContent=Math.round(kcal());
+ $('v').textContent=nf(fresh?ride.v*3.6:0,1);$('t').textContent=clock(ride.t);$('k').textContent=Math.round(kcal());
+ if(ride.s.length!==statsAt){statsAt=ride.s.length;paintStats($('stats'),ride)}
  view($('map1'),ride.d,near);
 }
 function paintRoute(){
@@ -374,7 +424,8 @@ function finish(top){
 
  $('ride').hidden=true;$('done').hidden=false;$('dt').textContent=top&&ride.plan?'Entreno completado':top?R.final:'Sesión terminada';
  const km=(ride.d-ride.from)/1000,cells=[['Distancia, km',nf(km,2)],['Tiempo',clock(ride.t)],['Subida, m',Math.round(climb(ride.from,ride.d))],
-  ['Potencia media, W',ride.t?Math.round(ride.work/ride.t):0],['Pulso medio',ride.bt?Math.round(ride.beats/ride.bt):'—'],['Kcal',Math.round(kcal())]];
+  ['Potencia media, W',ride.t?Math.round(ride.work/ride.t):0],['Potencia máxima, W',Math.round(ride.top)],['Kcal',Math.round(kcal())]];
+ paintStats($('sumstats'),ride);
  $('sum').innerHTML=cells.map(([a,b])=>`<div><span class="soft">${a}</span><b>${b}</b></div>`).join('');
  try{lock?.release()}catch(e){}ride=null;
 }
@@ -417,13 +468,14 @@ function begin(d){
  open({...(z&&{plan:{level:plan.level,min:showPlan(),watts:aim(plan.level),base:aim(plan.level),lo:z[0],hi:z[1],grade:0}}),ruta:R.id,d,from:d,v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
 }
 
-$('tconn').onclick=()=>connect(false);$('tall').onclick=()=>connect(true);$('again').onclick=()=>connect(false);
+$('tconn').onclick=()=>connect(false);$('tall').onclick=()=>connect(true);$('again').onclick=()=>connect(miss.t);
 $('tdemo').onclick=async()=>{demo=true;await trainer.demo();tmsg('Rodillo simulado: pedalea solo. No es tu Drivo.');buttons()};
 const watchConnect=async all=>{
- if(watchOn){watch.disconnect();watchOn=false;pulse.at=0;$('hconn').textContent='Conectar reloj';$('hmsg').textContent='Reloj desconectado.';$('hall').hidden=false;return}
- $('hmsg').textContent='Abriendo la lista de aparatos…';
- try{const n=await watch.connect(all);if(n){watchOn=true;$('hmsg').textContent='Reloj conectado: '+n;$('hconn').textContent='Desconectar reloj'}}catch(e){$('hmsg').textContent=e.message}
- $('hall').hidden=watchOn};
+ if(watchOn&&screen==='setup'){watch.disconnect();pulse.at=0;hadWatch=false;watchState(false,'Reloj desconectado.');return}
+ const say=t=>{$('hmsg').textContent=t;if(screen==='ride')note(t)};
+ say('Abriendo la lista de aparatos…');
+ try{const go=watch.connect(all);watchOn=false;links();const n=await go;if(n){miss.h=false;shownAt=Date.now();watchState(true,'Reloj conectado: '+n);if(screen==='ride')note('')}}catch(e){miss.h=true;say(tip(e.message));watchState(false,e.message)}};
+$('hagain').onclick=()=>watchConnect(miss.h);
 $('hconn').onclick=()=>watchConnect(false);$('hall').onclick=()=>watchConnect(true);
 $('go').onclick=()=>{if(pick==='pausa')open({...store.get('salida',null),v:0,demo});else if(pick==='entreno'&&plan.level==='fuerte'){$('sure').hidden=false;$('go').hidden=true;$('sure').scrollIntoView({behavior:'smooth',block:'center'})}else begin(startAt())};
 $('yes').onclick=()=>{if(trainer.connected)begin(0)};$('no').onclick=()=>{plan.level='suave';store.set('nivel','suave');showPlan();$('plan').scrollIntoView({behavior:'smooth'})};
@@ -440,14 +492,14 @@ $('byhr').onchange=()=>{plan.by=$('byhr').checked;store.set('porpulso',plan.by);
 $('age').onchange=()=>{const a=Math.round(+$('age').value);plan.age=Entreno.range(a,'suave')?a:null;store.set('edad',plan.age);for(const l in Entreno.LEVELS)store.del(own('zona',l));showPlan()};
 for(const i of['lo','hi'])$(i).onchange=()=>{store.set(own('zona',plan.level),[Math.round(+$('lo').value),Math.round(+$('hi').value)]);showPlan()};
 $('kg').onchange=()=>{weigh();store.set('peso',rider);estimate();take(pick)};addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else if(running)awake();else lookForNew()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else{trainer.hurry();watch.hurry();if(running)awake();else if(!ride)lookForNew()}});
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
 document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
 document.querySelectorAll('.garmin').forEach(b=>b.onclick=async()=>{const u='https://connect.garmin.com/modern/import-data';
  try{await navigator.clipboard.writeText(u);b.textContent='Copiada. Pégala en Safari'}catch{b.textContent='Escribe en Safari: '+u.slice(8)}});
 // Versión nueva: se carga sola si no hay nada conectado ni en marcha; si no, se ofrece con un botón
-const MINE=18;
+const MINE=19;
 async function lookForNew(){
  try{
   const n=+(await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text()).match(/versión (\d+)</)?.[1];
