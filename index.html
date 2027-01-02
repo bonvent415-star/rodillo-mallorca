@@ -36,6 +36,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 .now>div:first-child{flex:none}.go{display:block;margin-top:10px;padding:14px;border-radius:12px;background:var(--sun);color:#231700;font-weight:600;text-align:center;text-decoration:none}
 .now b{font-size:46px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.now div:last-child{text-align:right}
 .stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}.stats th{font-weight:400;font-size:14px;color:var(--soft)}.stats th:first-child{text-align:left}.stats td{font-size:21px;font-weight:600;padding-top:4px}#links button{padding:8px;font-size:15px}#links button:disabled{opacity:1;background:none;color:var(--soft)}#links .off{background:var(--sun);color:#231700}
+.week{display:grid;grid-template-columns:58px repeat(3,1fr);gap:6px;align-items:center;margin-top:6px}.week button{padding:6px 2px;font-size:14px;line-height:1.2;border:2px solid transparent}.week button.did{background:none;color:var(--g1)}.week button.next{border-color:var(--sun)}
 .data{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .data b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
 .key{display:flex;flex-wrap:wrap;gap:4px 12px}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
@@ -50,8 +51,15 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <main>
 <div class="card" id="bt" hidden><h2>Aquí no se pueden conectar el rodillo ni el reloj</h2><p id="btmsg"></p><a class="go" id="bluefy" hidden>Abrir en Bluefy</a><p class="soft" id="btget" style="margin-top:8px" hidden>¿No lo tienes? <a href="https://apps.apple.com/app/id1492822055">Descargar Bluefy</a>, es gratis.</p></div>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 21</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 22</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="newer" hidden><p>Hay una versión nueva de la app.</p><button class="main" id="reload" style="width:100%;margin-top:8px">Actualizar</button></div>
+ <div class="card" id="routine"><h2>Tu rutina para quemar calorías</h2><p id="rnow"></p><p class="soft" id="rtip" style="margin-top:4px"></p>
+  <button class="main" id="rgo" style="width:100%;margin-top:10px"></button>
+  <details id="rall" style="margin-top:10px"><summary>Ver las 8 semanas</summary>
+   <p class="soft" style="margin:8px 0">Tres días por semana, mejor no seguidos. Toca cualquier día para hacerlo, también uno que ya hiciste. Un día se marca solo cuando completas al menos el 80 % del tiempo.</p>
+   <div id="weeks"></div>
+   <p class="soft" style="margin-top:8px">Si una semana se te hace dura, repítela antes de pasar a la siguiente. Caminar los otros días suma sin cansarte mucho.</p>
+   <button id="rreset" style="margin-top:8px">Empezar la rutina de cero</button></details></div>
  <div class="card" id="choice" hidden><h2>¿Qué quieres hacer?</h2><div id="picks" role="group" aria-label="Qué quieres hacer"></div>
   <h2 style="margin-top:14px">Entreno por tiempo</h2><div class="row opts" id="mins" role="group" aria-label="Entreno por tiempo, duración"></div><p class="soft" style="margin-top:6px">Toca una duración y elige después suave, medio o fuerte.</p></div>
  <div class="card" id="plan" hidden><h2>Nivel del entreno</h2>
@@ -116,7 +124,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b> Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 21. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card" id="tech"><summary>Detalles técnicos</summary><p class="soft">Versión 22. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=19"></script>
 <script src="fit.js?v=9"></script>
@@ -192,6 +200,32 @@ const aim=l=>store.get(own('vatios',l),null)??(l==='suave'?Math.max(40,Math.min(
 const zoneOf=()=>store.get(own('zona',plan.level),null)||Entreno.range(plan.age,plan.level);
 const zone=()=>{const z=zoneOf(),f=plan.level==='fuerte';return plan.by&&z&&z[1]<=200&&(f?z[1]>=90:z[0]>=60&&z[0]<z[1])?(f?[null,z[1]]:z):null};
 function choices(box,l,now,act){$(box).replaceChildren(...l.map(([key,text,small])=>{const b=document.createElement('button'),i=document.createElement('small');b.dataset.k=key;b.setAttribute('aria-pressed',key===now);i.textContent=small;b.append(text,document.createElement('br'),i);b.onclick=()=>act(key);return b}))}
+// ---- Rutina ----
+// Ocho semanas de tres días. Sube poco a poco el tiempo, el medio entra en la semana 3, el fuerte en la 5, y la 4 afloja.
+const ROUTINE=['s30 s30 s30','s30 s45 s30','s45 m30 s45','m30 s45 m30','m45 f30 s45','m45 f30 s60','m45 f45 s60','m60 f45 s60']
+ .flatMap(w=>w.split(' ')).map(x=>({level:{s:'suave',m:'medio',f:'fuerte'}[x[0]],min:+x.slice(1)}));
+const routine=()=>store.get('rutina',{}); // {día: hora en que se hizo}
+const nextDay=()=>{const r=routine();return ROUTINE.findIndex((_,i)=>!r[i])};
+const dayName=i=>`Semana ${Math.floor(i/3)+1}, día ${i%3+1}`;
+const burnOf=x=>Math.round(Entreno.kcal({...x,watts:aim(x.level)})/10)*10;
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+let chosen=null; // día de la rutina elegido a mano
+function showRoutine(){
+ const r=routine(),n=nextDay(),x=ROUTINE[n],times=Object.values(r),last=Math.max(0,...times);
+ const d=new Date();d.setHours(0,0,0,0);const midnight=d/1000,ago=!last?9:last>=midnight?0:last>=midnight-86400?1:2;
+ $('rnow').textContent=x?`${dayName(n)} de la rutina: ${x.level}, ${x.min} min, unas ${burnOf(x)} kcal.`:'¡Rutina terminada! Para mantenerte, repite la semana 8 tocando sus días.';
+ $('rtip').textContent=(ago===0?'Hoy ya has hecho el tuyo. Mejor descansa mañana.':ago===1?'Ayer entrenaste: si puedes, descansa hoy y déjalo para mañana.':'')+(times.length&&x?` Llevas ${times.length} de ${ROUTINE.length} días.`:'');
+ $('rgo').hidden=!x;$('rgo').textContent=x?'Preparar este entreno':'';$('rgo').onclick=()=>doDay(n);$('rreset').hidden=!times.length;
+ $('weeks').replaceChildren(...Array.from({length:ROUTINE.length/3},(_,w)=>{const row=document.createElement('div'),t=document.createElement('span');row.className='week';t.className='soft';t.textContent='Sem. '+(w+1);
+  row.append(t,...[0,1,2].map(j=>{const i=w*3+j,b=document.createElement('button');b.dataset.d=i;b.className=r[i]?'did':i===n?'next':'';b.textContent=(r[i]?'✓ ':'')+cap(ROUTINE[i].level)+' '+ROUTINE[i].min;b.setAttribute('aria-label',`${dayName(i)}: ${ROUTINE[i].level}, ${ROUTINE[i].min} min${r[i]?', hecho':''}`);b.onclick=()=>doDay(i);return b}));return row}));
+}
+function doDay(i){const x=ROUTINE[i];plan.level=x.level;plan.min=x.min;store.set('nivel',x.level);store.set('minutos',x.min);take('entreno');chosen=i;$('plan').scrollIntoView({behavior:'smooth'})}
+// Día de la rutina al que corresponde un entreno: el elegido o, si coincide, el siguiente
+function dayFor(level,min){const ok=i=>ROUTINE[i]?.level===level&&ROUTINE[i].min===min;return ok(chosen)?chosen:ok(nextDay())?nextDay():null}
+function credit(r){const i=r.plan?.day;if(r.demo||i==null||r.t<r.plan.min*48||!r.s?.length)return false;const l=routine();l[i]=r.s.at(-1)[0];store.set('rutina',l);chosen=null;return true}
+let sureReset=false;
+$('rreset').onclick=()=>{if(!sureReset){sureReset=true;$('rreset').textContent='¿Borrar las marcas? Tus sesiones no se borran';return}sureReset=false;$('rreset').textContent='Empezar la rutina de cero';store.del('rutina');chosen=null;showRoutine()};
+
 // Las duraciones están siempre a la vista
 function showMins(now){
  const W=aim(plan.level);
@@ -414,6 +448,7 @@ function settle(){
  const r=store.get('salida',null);if(!r)return true;
  const o=pack(r),some=o.s.length>=10;
  if(some&&!put(o))return false;
+ if(some)credit(r);
  if(some||!r.s)progress(r);
  store.del('salida');return true;
 }
@@ -426,6 +461,7 @@ function archive(){
  if(ride.plan)$('later').textContent=ride.t>=ride.plan.min*60?'Has hecho el entreno entero.':'Cada rato cuenta. La próxima vez empiezas un entreno nuevo.';
  else if(ride.d<total)$('later').textContent='La ruta queda en el km '+nf(ride.d/1000,1)+'. Otro día puedes seguir desde ahí, con una sesión nueva.';
  const ok=put(out);
+ if(credit(ride)){const n=nextDay();$('later').textContent+=` ${dayName(ride.plan.day)} de la rutina: hecho.`+(n<0?' ¡Has terminado la rutina!':` El próximo: ${ROUTINE[n].level}, ${ROUTINE[n].min} min.`)}
  say(ok?'Sesión guardada en este aparato. Guarda también el archivo, por seguridad.':'No cabe en este aparato. Guarda el archivo ahora, antes de salir de esta pantalla.');
  return ok;
 }
@@ -470,12 +506,12 @@ function home(){
  screen='setup';$('bt').hidden=!!navigator.bluetooth;$('done').hidden=true;$('setup').style.display='contents';
  const s=store.get('salida',null);if(s&&Date.now()-(s.s?.at(-1)?.[0]||0)*1000>3*3600e3)settle();
  const l=options().map(x=>x[0]),last=store.get('ruta',null);
- showSaved();estimate();take(l.includes('pausa')?'pausa':last==='entreno'||l.includes(last)?last:'nueva');buttons();
+ showSaved();estimate();showRoutine();take(l.includes('pausa')?'pausa':last==='entreno'||l.includes(last)?last:'nueva');buttons();
 }
 function begin(d){
  if(!demo&&!settle()){tmsg('No cabe otra sesión en este aparato. Guarda el archivo de alguna sesión y bórrala.',true);return}
  const z=pick==='entreno'?zone()||[]:0;if(z&&!demo)store.set('ruta','entreno');
- open({...(z&&{plan:{level:plan.level,min:showPlan(),watts:aim(plan.level),base:aim(plan.level),lo:z[0],hi:z[1],grade:0}}),ruta:R.id,d,from:d,v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
+ open({...(z&&{plan:{day:dayFor(plan.level,plan.min),level:plan.level,min:showPlan(),watts:aim(plan.level),base:aim(plan.level),lo:z[0],hi:z[1],grade:0}}),ruta:R.id,d,from:d,v:0,t:0,work:0,beats:0,bt:0,top:0,s:[],demo});
 }
 
 $('tconn').onclick=()=>connect(false);$('tall').onclick=()=>connect(true);$('again').onclick=()=>connect(miss.t);
@@ -502,15 +538,15 @@ $('km').oninput=preview;
 $('byhr').onchange=()=>{plan.by=$('byhr').checked;store.set('porpulso',plan.by);showPlan()};
 $('age').onchange=()=>{const a=Math.round(+$('age').value);plan.age=Entreno.range(a,'suave')?a:null;store.set('edad',plan.age);for(const l in Entreno.LEVELS)store.del(own('zona',l));showPlan()};
 for(const i of['lo','hi'])$(i).onchange=()=>{store.set(own('zona',plan.level),[Math.round(+$('lo').value),Math.round(+$('hi').value)]);showPlan()};
-$('kg').onchange=()=>{weigh();store.set('peso',rider);estimate();take(pick)};addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
+$('kg').onchange=()=>{weigh();store.set('peso',rider);estimate();showRoutine();take(pick)};addEventListener('resize',()=>{if(P&&screen==='setup')preview()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)save()}else{trainer.hurry();watch.hurry();if(running)awake();else if(!ride)lookForNew()}});
 $('copy').onclick=async()=>{$('log').textContent=Ble.report();try{await navigator.clipboard.writeText(Ble.report());$('copy').textContent='Copiado'}catch(e){getSelection().selectAllChildren($('log'));$('copy').textContent='Texto seleccionado: cópialo'}};
-document.querySelector('details').ontoggle=()=>{$('log').textContent=Ble.report()};
+$('tech').ontoggle=()=>{$('log').textContent=Ble.report()};
 $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.bluetooth;buttons();
 document.querySelectorAll('.garmin').forEach(b=>b.onclick=async()=>{const u='https://connect.garmin.com/modern/import-data';
  try{await navigator.clipboard.writeText(u);b.textContent='Copiada. Pégala en Safari'}catch{b.textContent='Escribe en Safari: '+u.slice(8)}});
 // Versión nueva: se carga sola si no hay nada conectado ni en marcha; si no, se ofrece con un botón
-const MINE=21;
+const MINE=22;
 async function lookForNew(){
  try{
   const n=+(await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text()).match(/versión (\d+)</)?.[1];
