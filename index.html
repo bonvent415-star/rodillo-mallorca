@@ -51,7 +51,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <main>
 <div class="card" id="bt" hidden><h2>Aquí no se pueden conectar el rodillo ni el reloj</h2><p id="btmsg"></p><a class="go" id="bluefy" hidden>Abrir en Bluefy</a><p class="soft" id="btget" style="margin-top:8px" hidden>¿No lo tienes? <a href="https://apps.apple.com/app/id1492822055">Descargar Bluefy</a>, es gratis.</p></div>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 23</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 24</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="newer" hidden><p>Hay una versión nueva de la app.</p><button class="main" id="reload" style="width:100%;margin-top:8px">Actualizar</button></div>
  <div class="card" id="routine"><h2>Tu rutina para quemar calorías</h2><p id="rnow"></p><p class="soft" id="rtip" style="margin-top:4px"></p>
   <button class="main" id="rgo" style="width:100%;margin-top:10px"></button>
@@ -119,12 +119,13 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <div id="done" hidden class="card">
  <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0;grid-template-columns:repeat(2,1fr)"></div><table class="stats" id="sumstats" style="margin-bottom:12px"></table>
  <p class="soft">Calorías estimadas con tu potencia. No coincidirán exactamente con las del reloj.</p>
- <p id="later" style="margin-top:10px"></p><h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
+ <p id="later" style="margin-top:10px"></p>
+ <div id="return" style="margin-top:12px" hidden><button class="main" id="goback" style="width:100%">Volver por el mismo camino</button><p class="soft" id="backmsg" style="margin-top:6px"></p></div><h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
  <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar para Garmin</button><button id="down">Descargar</button></div>
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b> Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card" id="tech"><summary>Detalles técnicos</summary><p class="soft">Versión 23. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card" id="tech"><summary>Detalles técnicos</summary><p class="soft">Versión 24. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=19"></script>
 <script src="fit.js?v=9"></script>
@@ -178,8 +179,9 @@ function view(svg,d,close){
  else{const xs=P.map(p=>p[1]),ys=P.map(p=>p[2]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   H=Math.max((y1-y0)*1.15,(x1-x0)*1.15*h/w);W=H*w/h;cx=(x0+x1)/2;cy=(y0+y1)/2}
  svg.setAttribute('viewBox',[cx-W/2,cy-H/2,W,H].join(' '));
+ const half=R.base&&d>=total/2?total/2:0; // a la vuelta se pinta solo lo ya desandado
  const me=svg.querySelector('.me'),u=W/w;me.setAttribute('cx',x);me.setAttribute('cy',y);me.setAttribute('r',9*u);me.setAttribute('stroke-width',3*u);
- svg.querySelector('.past').setAttribute('points',P.filter(p=>p[0]<=d).map(p=>p[1]+','+p[2]).join(' ')+` ${x},${y}`);
+ svg.querySelector('.past').setAttribute('points',P.filter(p=>p[0]<=d&&p[0]>=half).map(p=>p[1]+','+p[2]).join(' ')+` ${x},${y}`);
 }
 function preview(){$('kmv').textContent=nf(startAt()/1000,1);$('mark0').style.left=startAt()/total*100+'%';view($('map0'),startAt(),false)}
 
@@ -188,6 +190,12 @@ const PHASES={calentar:'Calentamiento',principal:'Parte principal',fuerte:'Tramo
 const ABOUT={suave:['para empezar','Esfuerzo cómodo y constante: puedes hablar, pero no cantar.'],medio:['semana 3','Esfuerzo constante más exigente: puedes decir frases cortas.'],fuerte:['semana 5','Por intervalos: tramos fuertes de 2 min, con 2 min para recuperar después de cada uno. En los fuertes te costará hablar.']};
 const STATES={bien:['Bien','var(--g1)','Sigue así'],baja:['Afloja','var(--g3)','Pedalea más suave'],sube:['Aprieta un poco','var(--g2)','Un poco más de ritmo'],para:['Pedalea','var(--ink)','El tiempo corre al pedalear']};
 const plan={level:store.get('nivel','suave'),min:store.get('minutos',30)===40?45:store.get('minutos',30),by:store.get('porpulso',true),age:store.get('edad',null)};
+// Ida y vuelta de una ruta: la segunda mitad es el mismo camino al revés. No sale en el selector: se entra al llegar.
+function there({sustituida,...r}){
+ const L=r.puntos.at(-1)[0];
+ return{...r,id:r.id+'-vuelta',base:sustituida||r.id,nombre:r.nombre+', ida y vuelta',tipo:null,hasta:r.desde,final:`¡Ida y vuelta completa! ${r.desde}`,
+  puntos:[...r.puntos,...[...r.puntos].reverse().slice(1).map(p=>[2*L-p[0],...p.slice(1)])]};
+}
 // Recorrido del entreno: la ruta llana, ida y vuelta varias veces
 function loop(Q){
  const L=Q.at(-1)[0],out=[...Q];
@@ -416,7 +424,7 @@ function fileOf(s){
  const route=ROUTES.find(r=>r.id===(s.ruta||'sa-calobra'));
  const pts=s.s.map(([t,d,v,w,c,h])=>{const [,,alt,lat,lon]=locate(d,route.puntos);return{t,d:Math.max(0,d-s.from),v,w,c,h,alt,lat,lon}});
  const bytes=Fit.encode({pts,timer:s.t,kcal:s.kcal,ascent:s.up}),w=new Date(s.s[0][0]*1000),z=n=>String(n).padStart(2,'0');
- return new File([bytes],`${s.demo?'prueba-':''}${route.id.replace(/-2$/,'')}-${w.getFullYear()}-${z(w.getMonth()+1)}-${z(w.getDate())}-${z(w.getHours())}${z(w.getMinutes())}.fit`,{type:'application/octet-stream'});
+ return new File([bytes],`${s.demo?'prueba-':''}${route.id.replace(/-2(?=-|$)/,'')}-${w.getFullYear()}-${z(w.getMonth()+1)}-${z(w.getDate())}-${z(w.getHours())}${z(w.getMinutes())}.fit`,{type:'application/octet-stream'});
 }
 function download(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 async function keep(s,say,direct){
@@ -465,6 +473,8 @@ function archive(){
  say(ok?'Sesión guardada en este aparato. Guarda también el archivo, por seguridad.':'No cabe en este aparato. Guarda el archivo ahora, antes de salir de esta pantalla.');
  return ok;
 }
+let arrived=null; // salida que acaba de llegar al destino y puede volver
+$('goback').onclick=()=>{if(!arrived)return;const r=arrived;arrived=null;choose(R.id+'-vuelta');$('done').hidden=true;open({...r,ruta:R.id,v:0});save()};
 function finish(top){
  running=false;trainer.setGrade(0,false);screen='done';$('bt').hidden=true;if(archive()&&!ride.demo)store.del('salida'); // la prueba sin rodillo no toca la sesión en pausa
 
@@ -473,13 +483,15 @@ function finish(top){
   ['Kcal',Math.round(kcal())]];
  paintStats($('sumstats'),ride);
  $('sum').innerHTML=cells.map(([a,b])=>`<div><span class="soft">${a}</span><b>${b}</b></div>`).join('');
+ arrived=top&&!ride.plan&&!R.base?ride:null;$('return').hidden=!arrived;
+ if(arrived){const Q=ROUTES.find(r=>r.id===R.id+'-vuelta').puntos;$('backmsg').textContent=`Opcional: ${nf(total/1000,1)} km hasta ${R.desde}, ${Math.round(climb(total,2*total,Q))} m de subida, unos ${span(duration(Q,total,Math.max(20,ride.pace)))}. Sigue en la misma sesión.`}
  try{lock?.release()}catch(e){}ride=null;
 }
 // Al abrir se elige entre seguir algo que quedó a medias o empezar. 'pausa', 'nueva' o el id de una ruta con avance.
 let pick='nueva',road='sa-calobra'; // road: última ruta de verdad elegida
 const reached=id=>{const r=ROUTES.find(x=>x.id===id),a=store.get('avance-'+id,0);return a>0&&a<r.puntos.at(-1)[0]?a:0};
 // Una ruta con trazado nuevo sustituye a la anterior, que se conserva solo para sus sesiones guardadas.
-const current=id=>ROUTES.find(r=>r.id===id)?.sustituida||id;
+const current=id=>{const r=ROUTES.find(r=>r.id===id);return r?.sustituida||r?.base||id};
 // El avance de la ruta anterior pasa al mismo lugar de la nueva
 function migrate(){for(const r of ROUTES)if(r.sustituida&&reached(r.id)){
  const d=reached(r.id),[,,,lat,lon]=locate(d,r.puntos),n=ROUTES.find(x=>x.id===r.sustituida);
@@ -503,7 +515,7 @@ function take(k){
  $('go').textContent=fresh?'Empezar':'Seguir desde el km '+nf(startAt()/1000,1)+' (quedan unos '+span(duration(P,startAt(),usual))+')';preview();
 }
 function home(){
- screen='setup';$('bt').hidden=!!navigator.bluetooth;$('done').hidden=true;$('setup').style.display='contents';
+ screen='setup';arrived=null;$('bt').hidden=!!navigator.bluetooth;$('done').hidden=true;$('setup').style.display='contents';
  const s=store.get('salida',null);if(s&&Date.now()-(s.s?.at(-1)?.[0]||0)*1000>3*3600e3)settle();
  const l=options().map(x=>x[0]),last=store.get('ruta',null);
  showSaved();estimate();showRoutine();take(l.includes('pausa')?'pausa':last==='entreno'||l.includes(last)?last:'nueva');buttons();
@@ -546,7 +558,7 @@ $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.blue
 document.querySelectorAll('.garmin').forEach(b=>b.onclick=async()=>{const u='https://connect.garmin.com/modern/import-data';
  try{await navigator.clipboard.writeText(u);b.textContent='Copiada. Pégala en Safari'}catch{b.textContent='Escribe en Safari: '+u.slice(8)}});
 // Versión nueva: se carga sola si no hay nada conectado ni en marcha; si no, se ofrece con un botón
-const MINE=23;
+const MINE=24;
 async function lookForNew(){
  try{
   const n=+(await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text()).match(/versión (\d+)</)?.[1];
@@ -582,7 +594,7 @@ function choose(id){
 const json=f=>fetch('rutas/'+f+'.json?v=23').then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
 json('rutas').then(ids=>Promise.all(ids.map(json))).then(l=>{
  const flat=l.find(r=>r.id==='porto-pi-arenal');
- ROUTES=[...l,{...flat,id:'entreno',nombre:'Entreno suave',tipo:null,puntos:loop(flat.puntos)}];weigh();estimate();
+ ROUTES=[...l,...l.map(there),{...flat,id:'entreno',nombre:'Entreno suave',tipo:null,puntos:loop(flat.puntos)}];weigh();estimate();
  choose(current(store.get('ruta',null)));home();setInterval(step,250);
 }).catch(e=>{$('facts').textContent='No se han podido cargar las rutas. Recarga la página. ['+e.message+']'});
 }
