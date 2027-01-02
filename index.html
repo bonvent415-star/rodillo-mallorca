@@ -48,7 +48,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <body>
 <main>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 19</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 20</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="newer" hidden><p>Hay una versión nueva de la app.</p><button class="main" id="reload" style="width:100%;margin-top:8px">Actualizar</button></div>
  <div class="card" id="choice" hidden><h2>¿Qué quieres hacer?</h2><div id="picks" role="group" aria-label="Qué quieres hacer"></div>
   <h2 style="margin-top:14px">Entreno por tiempo</h2><div class="row opts" id="mins" role="group" aria-label="Entreno por tiempo, duración"></div><p class="soft" style="margin-top:6px">Toca una duración y elige después suave, medio o fuerte.</p></div>
@@ -108,14 +108,14 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 </div>
 
 <div id="done" hidden class="card">
- <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0"></div><table class="stats" id="sumstats" style="margin-bottom:12px"></table>
+ <h1 id="dt"></h1><div class="data" id="sum" style="margin:14px 0;grid-template-columns:repeat(2,1fr)"></div><table class="stats" id="sumstats" style="margin-bottom:12px"></table>
  <p class="soft">Calorías estimadas con tu potencia. No coincidirán exactamente con las del reloj.</p>
  <p id="later" style="margin-top:10px"></p><h2 style="margin-top:14px">Archivar la sesión</h2><p class="soft" id="dmsg" role="status"></p>
  <div class="row" style="margin-top:8px"><button class="main" id="share">Guardar para Garmin</button><button id="down">Descargar</button></div>
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b> Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 19. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 20. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=19"></script>
 <script src="fit.js?v=9"></script>
@@ -325,19 +325,21 @@ function step(){
 }
 const kcal=(r=ride)=>r.work/4184/.24; // 24 % de rendimiento
 // Media, máximo y mínimo de la sesión, a partir de los registros por segundo.
-// La velocidad más baja solo cuenta pedaleando y con 20 segundos seguidos de marcha, para dejar fuera arranques, paradas y cortes.
+// La velocidad y la potencia más bajas solo cuentan pedaleando y con 20 segundos seguidos de marcha, para dejar fuera arranques, paradas y cortes.
 const WARM=20;
 let tally=null;
 function stats(r){
  const l=r.s||[];
- if(tally?.l!==l)tally={l,n:0,go:0,last:0,vs:0,vn:0,vmax:0,vmin:null,hs:0,hn:0,hmax:0,hmin:null};
+ if(tally?.l!==l)tally={l,n:0,go:0,last:0,vs:0,vn:0,vmax:0,vmin:null,hs:0,hn:0,hmax:0,hmin:null,wmax:0,wmin:null,q:[]};
  const a=tally;
  for(;a.n<l.length;a.n++){
   const [sec,,v,w,,h]=l[a.n];
-  if(sec-a.last>5||!w||v<.5||a.v-v>1.5)a.go=0;else a.go++;
+  if(sec-a.last>5||!w||v<.5||a.v-v>1.5){a.go=0;a.q=[]}else a.go++;
   a.last=sec;a.v=v;
   if(v>.3){a.vs+=v;a.vn++;a.vmax=Math.max(a.vmax,v)}
-  if(a.go>WARM)a.vmin=Math.min(a.vmin??v,v);
+  a.wmax=Math.max(a.wmax,w);
+  // Los vatios caen justo antes de parar: cada dato espera 5 segundos y solo cuenta si se sigue pedaleando
+  if(a.go>WARM){a.vmin=Math.min(a.vmin??v,v);a.q.push(w);if(a.q.length>5)a.wmin=Math.min(a.wmin??1e4,a.q.shift())}
   if(h>=30){a.hs+=h;a.hn++;a.hmax=Math.max(a.hmax,h);a.hmin=Math.min(a.hmin??h,h)}
  }
  return a;
@@ -346,7 +348,8 @@ function paintStats(box,r){
  const a=stats(r),k=v=>v==null?'—':nf(v*3.6,1),none=a.hn?0:'—';
  box.innerHTML='<tr><th></th><th scope="col">Media</th><th scope="col">Más alta</th><th scope="col">Más baja</th></tr>'
   +`<tr><th scope="row">Km/h</th><td>${k(a.vn?a.vs/a.vn:null)}</td><td>${k(a.vn?a.vmax:null)}</td><td>${k(a.vmin)}</td></tr>`
-  +`<tr><th scope="row">Pulso</th><td>${none||Math.round(a.hs/a.hn)}</td><td>${none||a.hmax}</td><td>${none||a.hmin}</td></tr>`;
+  +`<tr><th scope="row">Pulso</th><td>${none||Math.round(a.hs/a.hn)}</td><td>${none||a.hmax}</td><td>${none||a.hmin}</td></tr>`
+  +`<tr><th scope="row">Potencia, W</th><td>${r.t&&a.n?Math.round(r.work/r.t):'—'}</td><td>${a.n?a.wmax:'—'}</td><td>${a.wmin??'—'}</td></tr>`;
 }
 let statsAt=0;
 function paint(fresh=false,beat=0){
@@ -424,7 +427,7 @@ function finish(top){
 
  $('ride').hidden=true;$('done').hidden=false;$('dt').textContent=top&&ride.plan?'Entreno completado':top?R.final:'Sesión terminada';
  const km=(ride.d-ride.from)/1000,cells=[['Distancia, km',nf(km,2)],['Tiempo',clock(ride.t)],['Subida, m',Math.round(climb(ride.from,ride.d))],
-  ['Potencia media, W',ride.t?Math.round(ride.work/ride.t):0],['Potencia máxima, W',Math.round(ride.top)],['Kcal',Math.round(kcal())]];
+  ['Kcal',Math.round(kcal())]];
  paintStats($('sumstats'),ride);
  $('sum').innerHTML=cells.map(([a,b])=>`<div><span class="soft">${a}</span><b>${b}</b></div>`).join('');
  try{lock?.release()}catch(e){}ride=null;
@@ -499,7 +502,7 @@ $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.blue
 document.querySelectorAll('.garmin').forEach(b=>b.onclick=async()=>{const u='https://connect.garmin.com/modern/import-data';
  try{await navigator.clipboard.writeText(u);b.textContent='Copiada. Pégala en Safari'}catch{b.textContent='Escribe en Safari: '+u.slice(8)}});
 // Versión nueva: se carga sola si no hay nada conectado ni en marcha; si no, se ofrece con un botón
-const MINE=19;
+const MINE=20;
 async function lookForNew(){
  try{
   const n=+(await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text()).match(/versión (\d+)</)?.[1];
