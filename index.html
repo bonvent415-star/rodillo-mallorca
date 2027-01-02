@@ -33,6 +33,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
 .prof i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px}
 .ends{display:flex;justify-content:space-between}
 .now{display:flex;justify-content:space-between;align-items:end;gap:10px}
+.now>div:first-child{flex:none}.go{display:block;margin-top:10px;padding:14px;border-radius:12px;background:var(--sun);color:#231700;font-weight:600;text-align:center;text-decoration:none}
 .now b{font-size:46px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.now div:last-child{text-align:right}
 .stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}.stats th{font-weight:400;font-size:14px;color:var(--soft)}.stats th:first-child{text-align:left}.stats td{font-size:21px;font-weight:600;padding-top:4px}#links button{padding:8px;font-size:15px}#links button:disabled{opacity:1;background:none;color:var(--soft)}#links .off{background:var(--sun);color:#231700}
 .data{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -47,8 +48,9 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 </head>
 <body>
 <main>
+<div class="card" id="bt" hidden><h2>Aquí no se pueden conectar el rodillo ni el reloj</h2><p id="btmsg"></p><a class="go" id="bluefy" hidden>Abrir en Bluefy</a><p class="soft" id="btget" style="margin-top:8px" hidden>¿No lo tienes? <a href="https://apps.apple.com/app/id1492822055">Descargar Bluefy</a>, es gratis.</p></div>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 20</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 21</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="newer" hidden><p>Hay una versión nueva de la app.</p><button class="main" id="reload" style="width:100%;margin-top:8px">Actualizar</button></div>
  <div class="card" id="choice" hidden><h2>¿Qué quieres hacer?</h2><div id="picks" role="group" aria-label="Qué quieres hacer"></div>
   <h2 style="margin-top:14px">Entreno por tiempo</h2><div class="row opts" id="mins" role="group" aria-label="Entreno por tiempo, duración"></div><p class="soft" style="margin-top:6px">Toca una duración y elige después suave, medio o fuerte.</p></div>
@@ -86,7 +88,6 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <button class="main" id="go" disabled>Empezar</button>
  <div class="card" id="saved"><h2>Sesiones y Garmin</h2><p class="soft" id="none">Aún no hay ninguna sesión guardada en este aparato. Aparecerá aquí cuando termines una salida con el rodillo, aunque no acabes la ruta, con el botón «Guardar para Garmin».</p><div id="list"></div><p class="soft" id="smsg" role="status"></p>
   <p class="soft">Las sesiones están solo en este aparato. Para pasarlas a Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b></p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button></div>
- <p class="soft" id="bt" hidden>Este navegador no puede usar el Bluetooth. En iPhone o iPad, abre esta página con <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>; en ordenador o Android, con Chrome.</p>
 </div>
 
 <div id="ride" hidden>
@@ -115,7 +116,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b> Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 20. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card"><summary>Detalles técnicos</summary><p class="soft">Versión 21. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=19"></script>
 <script src="fit.js?v=9"></script>
@@ -266,8 +267,14 @@ function links(){
 }
 let hadWatch=false,shownAt=0;
 function buttons(){links();const on=trainer.connected;$('go').disabled=!on||!P;$('need').hidden=on;$('tconn').textContent=on&&!demo?'Rodillo conectado':'Conectar rodillo';
- $('pause').hidden=!on;$('tconn').disabled=$('tall').disabled=!navigator.bluetooth||(on&&!demo)}
+ $('pause').hidden=!on;$('tconn').disabled=$('tall').disabled=on&&!demo}
+// Solo Bluefy tiene Bluetooth en iPhone y iPad: en otro navegador se explica, sin errores técnicos
+const IOS=/iPhone|iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+$('btmsg').textContent=IOS?'Has abierto la página en un navegador sin Bluetooth, como Safari. Ábrela en Bluefy y podrás conectarlos.':'Este navegador no tiene Bluetooth. En ordenador o Android, abre la página con Chrome; en iPhone o iPad, con Bluefy.';
+$('bluefy').hidden=$('btget').hidden=!IOS;$('bluefy').href='bluefy://open?url='+encodeURIComponent(new URL('./',location.href.split(/[?#]/)[0]).href);
+function noBluetooth(){if(navigator.bluetooth)return false;$('bt').hidden=false;$('bt').scrollIntoView({behavior:'smooth',block:'start'});return true}
 async function connect(all){
+ if(noBluetooth())return;
  const say=screen==='ride'?note:tmsg;say('Abriendo la lista de aparatos…');
  try{if(screen==='ride'&&running){cut=true;cutV=ride.v;setRunning(false)}
   const go=trainer.connect(all);buttons();const name=await go;if(!name)return;miss.t=false;shownAt=Date.now();demo=false;tmsg('Conectado: '+name+'.');resume()}
@@ -285,7 +292,7 @@ function save(){if(ride&&!ride.demo&&!store.set('salida',ride))note('Este aparat
 function weigh(){const kg=parseFloat($('kg').value.replace(',','.'));rider=kg>=30&&kg<=200?kg:75}
 async function open(r){
  weigh();$('kg').value=rider;store.set('peso',rider);
- r.s??=[];r.pace??=usual;etaAt=0;ride=r;statsAt=-1;screen='ride';guided=null;shownState='';
+ r.s??=[];r.pace??=usual;etaAt=0;ride=r;statsAt=-1;screen='ride';$('bt').hidden=true;guided=null;shownState='';
  const e=!!r.plan;$('gname').textContent=e?'Ritmo':'Pendiente';$('hname').textContent=e?'Esfuerzo':'Dureza';$('less').ariaLabel=e?'Menos esfuerzo':'Menos dureza';$('more').ariaLabel=e?'Más esfuerzo':'Más dureza';$('grade').style.fontSize=e?'30px':'';$('grade').style.whiteSpace=e?'normal':'';$('easy').hidden=!e;e?drawPlan($('prof1'),r.plan):drawProfile($('prof1'));
  $('setup').style.display='none';$('ride').hidden=false;scrollTo(0,0);note('');setHard(hard);
  setRunning(true);last=shownAt=Date.now();cut=false;links();paint();
@@ -423,7 +430,7 @@ function archive(){
  return ok;
 }
 function finish(top){
- running=false;trainer.setGrade(0,false);screen='done';if(archive()&&!ride.demo)store.del('salida'); // la prueba sin rodillo no toca la sesión en pausa
+ running=false;trainer.setGrade(0,false);screen='done';$('bt').hidden=true;if(archive()&&!ride.demo)store.del('salida'); // la prueba sin rodillo no toca la sesión en pausa
 
  $('ride').hidden=true;$('done').hidden=false;$('dt').textContent=top&&ride.plan?'Entreno completado':top?R.final:'Sesión terminada';
  const km=(ride.d-ride.from)/1000,cells=[['Distancia, km',nf(km,2)],['Tiempo',clock(ride.t)],['Subida, m',Math.round(climb(ride.from,ride.d))],
@@ -460,7 +467,7 @@ function take(k){
  $('go').textContent=fresh?'Empezar':'Seguir desde el km '+nf(startAt()/1000,1)+' (quedan unos '+span(duration(P,startAt(),usual))+')';preview();
 }
 function home(){
- screen='setup';$('done').hidden=true;$('setup').style.display='contents';
+ screen='setup';$('bt').hidden=!!navigator.bluetooth;$('done').hidden=true;$('setup').style.display='contents';
  const s=store.get('salida',null);if(s&&Date.now()-(s.s?.at(-1)?.[0]||0)*1000>3*3600e3)settle();
  const l=options().map(x=>x[0]),last=store.get('ruta',null);
  showSaved();estimate();take(l.includes('pausa')?'pausa':last==='entreno'||l.includes(last)?last:'nueva');buttons();
@@ -474,6 +481,7 @@ function begin(d){
 $('tconn').onclick=()=>connect(false);$('tall').onclick=()=>connect(true);$('again').onclick=()=>connect(miss.t);
 $('tdemo').onclick=async()=>{demo=true;await trainer.demo();tmsg('Rodillo simulado: pedalea solo. No es tu Drivo.');buttons()};
 const watchConnect=async all=>{
+ if(noBluetooth())return;
  if(watchOn&&screen==='setup'){watch.disconnect();pulse.at=0;hadWatch=false;watchState(false,'Reloj desconectado.');return}
  const say=t=>{$('hmsg').textContent=t;if(screen==='ride')note(t)};
  say('Abriendo la lista de aparatos…');
@@ -502,7 +510,7 @@ $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.blue
 document.querySelectorAll('.garmin').forEach(b=>b.onclick=async()=>{const u='https://connect.garmin.com/modern/import-data';
  try{await navigator.clipboard.writeText(u);b.textContent='Copiada. Pégala en Safari'}catch{b.textContent='Escribe en Safari: '+u.slice(8)}});
 // Versión nueva: se carga sola si no hay nada conectado ni en marcha; si no, se ofrece con un botón
-const MINE=20;
+const MINE=21;
 async function lookForNew(){
  try{
   const n=+(await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text()).match(/versión (\d+)</)?.[1];
