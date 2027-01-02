@@ -51,7 +51,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <main>
 <div class="card" id="bt" hidden><h2>Aquí no se pueden conectar el rodillo ni el reloj</h2><p id="btmsg"></p><a class="go" id="bluefy" hidden>Abrir en Bluefy</a><p class="soft" id="btget" style="margin-top:8px" hidden>¿No lo tienes? <a href="https://apps.apple.com/app/id1492822055">Descargar Bluefy</a>, es gratis.</p></div>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 24</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 25</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="newer" hidden><p>Hay una versión nueva de la app.</p><button class="main" id="reload" style="width:100%;margin-top:8px">Actualizar</button></div>
  <div class="card" id="routine"><h2>Tu rutina para quemar calorías</h2><p id="rnow"></p><p class="soft" id="rtip" style="margin-top:4px"></p>
   <button class="main" id="rgo" style="width:100%;margin-top:10px"></button>
@@ -125,7 +125,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b> Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card" id="tech"><summary>Detalles técnicos</summary><p class="soft">Versión 24. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card" id="tech"><summary>Detalles técnicos</summary><p class="soft">Versión 25. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=19"></script>
 <script src="fit.js?v=9"></script>
@@ -279,7 +279,7 @@ function paintPlan(){
 
 // ---- Aparatos ----
 const trainer=Ble.trainer({
- data(d){live={power:d.power??0,cadence:d.cadence??0,at:Date.now()}},
+ data(d){live={power:d.power??0,cadence:d.cadence??null,at:Date.now()}},
  grade(g){$('sentv').textContent='En el rodillo: '+nf(g,1)+' %'},
  refused(r){$('sentv').textContent='El rodillo no acepta la pendiente (respuesta '+r+')'},
  lost(){live.at=0;if(running){cut=true;cutV=ride.v}if(ride&&screen==='ride'){setRunning(false);note('Se ha cortado la conexión con el rodillo. Tu sesión está guardada. Intento reconectar solo; si tarda, toca «Reconectar rodillo».',true)}
@@ -346,25 +346,32 @@ function adjust(n){
  const p=ride.plan;p.watts=p.base=Math.max(30,Math.min(250,Math.round(p.watts/5)*5+n*5));p.wait=40;if(!ride.demo)store.set(own('vatios',p.level||'suave'),p.watts);paintPlan();
 }
 function setHard(h){hard=Math.max(30,Math.min(130,h));store.set('dureza',hard);$('hv').textContent=hard+' %'}
-let last=Date.now(),etaAt=0;
+let last=Date.now(),etaAt=0,idle=0; // idle: segundos seguidos sin pedalear
+const STOP=3;
 function step(){
  const now=Date.now(),dt=Math.min(1,(now-last)/1000);last=now;
  if(!ride||screen!=='ride')return;
  links();
  const silent=now-live.at>3000; // el rodillo no envía nada: todo queda congelado, también la velocidad
- const fresh=now-live.at<3000,power=fresh?Math.max(0,live.power):0,beat=now-pulse.at<8000?pulse.bpm:0;
+ const fresh=now-live.at<3000,raw=fresh?Math.max(0,live.power):0,
+  power=raw<30&&live.cadence===0?0:raw, // la rueda puede dar unos vatios por inercia con los pedales quietos
+  beat=now-pulse.at<8000?pulse.bpm:0;
  if(running&&!silent){
   const g=gradeAt(ride.d),m=rider+BIKE,a=Math.atan(g/100);
+  idle=power>0?0:idle+dt;
+  // Sin pedalear se para en unos segundos; en las rutas, las bajadas sí se dejan rodar.
+  const halt=idle>=STOP&&(ride.plan||g>-1);
   // Avance real según potencia, peso y pendiente; no depende de la marcha que lleves.
   for(let i=0;i<5;i++){const push=Math.min(400,power*.97/Math.max(ride.v,CRAWL)),drag=m*9.81*(Math.sin(a)+.005*Math.cos(a))+.21*ride.v**2;
    ride.v=Math.max(power>0?CRAWL:0,ride.v+(push-drag)/m*dt/5);ride.d+=ride.v*dt/5}
+  if(halt)ride.v=Math.max(0,ride.v-1.5*dt);
   if(power>0)ride.pace+=(power-ride.pace)*dt/(300+dt); // media de los últimos minutos
-  if(power>0||ride.v>.3){ride.t+=dt;ride.work+=power*dt;if(beat){ride.beats+=beat*dt;ride.bt+=dt}
+  if(power>0||(ride.v>.3&&(!ride.plan||idle<STOP))){ride.t+=dt;ride.work+=power*dt;if(beat){ride.beats+=beat*dt;ride.bt+=dt}
    // Un registro por segundo: hora, metros, velocidad, potencia, cadencia y pulso.
    const sec=Math.floor(now/1000);if(sec!==ride.s.at(-1)?.[0])ride.s.push([sec,Math.round(ride.d*10)/10,Math.round(ride.v*100)/100,power,fresh?Math.round(live.cadence):0,beat])}
   ride.top=Math.max(ride.top,power);
   if(ride.plan){
-   guided=Entreno.guide(ride.plan,ride.t,dt,power,fresh?live.cadence:0,beat);trainer.setGrade(ride.plan.grade);
+   guided=Entreno.guide(ride.plan,ride.t,power>0?dt:0,power,fresh?live.cadence:0,beat);trainer.setGrade(ride.plan.grade);
    if(ride.t>=ride.plan.min*60){finish(true);return}
   }else trainer.setGrade(Math.max(-5,Math.min(LIMIT,gradeAt(ride.d)*hard/100)));
   if(ride.d>=total){ride.d=total;finish(true);return}
@@ -558,7 +565,7 @@ $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.blue
 document.querySelectorAll('.garmin').forEach(b=>b.onclick=async()=>{const u='https://connect.garmin.com/modern/import-data';
  try{await navigator.clipboard.writeText(u);b.textContent='Copiada. Pégala en Safari'}catch{b.textContent='Escribe en Safari: '+u.slice(8)}});
 // Versión nueva: se carga sola si no hay nada conectado ni en marcha; si no, se ofrece con un botón
-const MINE=24;
+const MINE=25;
 async function lookForNew(){
  try{
   const n=+(await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text()).match(/versión (\d+)</)?.[1];
