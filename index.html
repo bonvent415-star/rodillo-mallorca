@@ -51,7 +51,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
 <main>
 <div class="card" id="bt" hidden><h2>Aquí no se pueden conectar el rodillo ni el reloj</h2><p id="btmsg"></p><a class="go" id="bluefy" hidden>Abrir en Bluefy</a><p class="soft" id="btget" style="margin-top:8px" hidden>¿No lo tienes? <a href="https://apps.apple.com/app/id1492822055">Descargar Bluefy</a>, es gratis.</p></div>
 <div id="setup" style="display:contents">
- <header><p class="soft">Rodillo Mallorca · versión 22</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
+ <header><p class="soft">Rodillo Mallorca · versión 23</p><h1 id="name">Rodillo Mallorca</h1><p class="soft" id="facts">Cargando las rutas…</p><p class="soft" id="basis"></p></header>
  <div class="card" id="newer" hidden><p>Hay una versión nueva de la app.</p><button class="main" id="reload" style="width:100%;margin-top:8px">Actualizar</button></div>
  <div class="card" id="routine"><h2>Tu rutina para quemar calorías</h2><p id="rnow"></p><p class="soft" id="rtip" style="margin-top:4px"></p>
   <button class="main" id="rgo" style="width:100%;margin-top:10px"></button>
@@ -124,7 +124,7 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:600}
  <p class="soft" style="margin-top:8px">Para Garmin: guarda el archivo en Archivos, copia la dirección de Garmin, pégala en Safari y elige allí el archivo. <b>No lo subas desde Bluefy: da error.</b> Si el archivo sale en gris, pon Archivos y Safari en pantalla dividida y arrástralo a la zona de importar.</p><button class="garmin" style="width:100%;margin-top:8px">Copiar la dirección de Garmin</button>
  <button id="back" style="width:100%;margin-top:12px">Volver al inicio</button>
 </div>
-<details class="card" id="tech"><summary>Detalles técnicos</summary><p class="soft">Versión 22. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
+<details class="card" id="tech"><summary>Detalles técnicos</summary><p class="soft">Versión 23. Relieve y altitud: Instituto Geográfico Nacional, CC BY 4.0 scne.es. Carretera: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licencia ODbL.</p><div class="row"><button id="copy">Copiar detalles</button></div><pre id="log"></pre><a href="prueba.html">Prueba de conexión</a></details>
 </main>
 <script src="ble.js?v=19"></script>
 <script src="fit.js?v=9"></script>
@@ -546,7 +546,7 @@ $('kg').value=store.get('peso',75);setHard(hard);$('bt').hidden=!!navigator.blue
 document.querySelectorAll('.garmin').forEach(b=>b.onclick=async()=>{const u='https://connect.garmin.com/modern/import-data';
  try{await navigator.clipboard.writeText(u);b.textContent='Copiada. Pégala en Safari'}catch{b.textContent='Escribe en Safari: '+u.slice(8)}});
 // Versión nueva: se carga sola si no hay nada conectado ni en marcha; si no, se ofrece con un botón
-const MINE=22;
+const MINE=23;
 async function lookForNew(){
  try{
   const n=+(await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text()).match(/versión (\d+)</)?.[1];
@@ -579,7 +579,7 @@ function choose(id){
  $('km').max=Math.floor(total/500-1)/2;$('km').value=0;
  for(const i of[0,1]){drawProfile($('prof'+i));drawMap($('map'+i))}
 }
-const json=f=>fetch('rutas/'+f+'.json?v=18').then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
+const json=f=>fetch('rutas/'+f+'.json?v=23').then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()});
 json('rutas').then(ids=>Promise.all(ids.map(json))).then(l=>{
  const flat=l.find(r=>r.id==='porto-pi-arenal');
  ROUTES=[...l,{...flat,id:'entreno',nombre:'Entreno suave',tipo:null,puntos:loop(flat.puntos)}];weigh();estimate();

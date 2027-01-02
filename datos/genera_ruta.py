@@ -34,13 +34,17 @@ RUTAS = {
                        'tipo': 'Medias, con cuestas', 'por': [SALIDA, (2.7735, 39.6512), (2.7911, 39.7058)], 'carretera': True, 'suave': 60},
     'marratxi-coll-soller-2': {'nombre': 'Marratxí al Coll de Sóller', 'desde': 'Marratxí', 'hasta': 'Coll de Sóller', 'final': '¡Arriba! Coll de Sóller',
                              'tipo': 'De montaña', 'por': [SALIDA, (2.6995, 39.6960), (2.6859, 39.7326)], 'carretera': True, 'suave': 50, 'cima': True},
+    'marratxi-puigpunyent': {'nombre': 'Marratxí hacia Puigpunyent', 'desde': 'Marratxí', 'hasta': 'Carretera de Puigpunyent, km 10', 'final': '¡Has llegado! Carretera de Puigpunyent, km 10',
+                             'tipo': 'Medias, con cuestas', 'por': [SALIDA, (2.5620, 39.6119)], 'carretera': True, 'suave': 60},
+    'marratxi-galilea': {'nombre': 'Marratxí a Galilea', 'desde': 'Marratxí', 'hasta': 'Galilea', 'final': '¡Has llegado a Galilea!',
+                         'tipo': 'De montaña', 'por': [SALIDA, (2.5620, 39.6119), (2.5043, 39.6080)], 'carretera': True, 'suave': 50},
 }
 COSTE = {'cycleway': 1, 'pedestrian': 1.8, 'footway': 2.5, 'path': 1.8, 'living_street': 1.6, 'residential': 1.7, 'unclassified': 1.7,
          'tertiary': 1.8, 'secondary': 2.2, 'primary': 2.6, 'service': 2.2, 'track': 2}
 # Para bici de carretera: nada de caminos ni aceras, y las carreteras con mucho tráfico solo si hacen falta.
 CARRETERA = {'cycleway': 1, 'tertiary': 1, 'secondary': 1.05, 'unclassified': 1.1, 'residential': 1.35, 'living_street': 1.5, 'primary': 1.6, 'service': 4}
 
-def network(src, lo, hi, margin=.02):
+def network(src, lo, hi, margin=.035):
     """Vías del rectángulo que contiene la ruta, como (fila, línea en metros)."""
     t = pq.read_table(src, columns=['geometry', 'class', 'names', 'connectors', 'road_flags', 'access_restrictions'])
     g = shapely.from_wkb(t['geometry'].to_numpy(zero_copy_only=False)); b = shapely.bounds(g)
@@ -171,8 +175,9 @@ def main(name, src, dem, folder):
     i = np.unique(np.r_[np.arange(0, len(s), 4), len(s) - 1])  # un punto cada 20 m
     pad = 450; size = np.ptp(p, axis=0) + 2 * pad
     side = pad + max(0, .6 * size[1] - size[0]) / 2  # que el mapa no quede como una tira
-    x0, y1 = np.floor(p[:, 0].min() - side), np.ceil(p[:, 1].max() + pad)
-    w, h = [int(np.ceil(v / 4) * 4) for v in (p[:, 0].max() + side - x0, y1 - p[:, 1].min() + pad)]
+    tall = pad + max(0, .42 * size[0] - size[1]) / 2
+    x0, y1 = np.floor(p[:, 0].min() - side), np.ceil(p[:, 1].max() + tall)
+    w, h = [int(np.ceil(v / 4) * 4) for v in (p[:, 0].max() + side - x0, y1 - p[:, 1].min() + tall)]
     relief(ds, x0, y1, w, h, f'{folder}/{name}.jpg', net)
     # Cada punto: distancia (m), x e y en el mapa (m desde la esquina superior izquierda), altitud (m), latitud, longitud.
     lon, lat = to_deg.transform(p[i, 0], p[i, 1])
